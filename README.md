@@ -1,5 +1,7 @@
 # Defensive AI Configuration Auditor
 
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md)
+
 An honest, minimal research MVP for evaluating whether an AI-assisted reviewer can identify and safely remediate security misconfigurations in Docker Compose, Nginx, and Linux service configurations.
 
 This repository contains a small, defensive-only benchmark and a deterministic evaluator. It does **not** contain exploitation code, claim model performance, or automatically apply changes. Suggested remediations must be reviewed by a human and tested in an isolated environment.
@@ -34,6 +36,22 @@ docker compose run --rm --build test
 ```
 
 The Docker setup pins a Python 3.11 baseline and provides a compatibility matrix for Python 3.12, 3.13, and 3.14. See [reproducible testing](docs/testing.md) for the exact versions and commands.
+
+## Management dashboard
+
+The responsive local dashboard includes a configuration editor, Docker/Nginx/SSH selection,
+severity summaries, searchable findings, source-line navigation, remediation details and JSON export.
+Submitted configurations are processed in memory without being persisted.
+
+```bash
+da-config-dashboard
+# Or start the local Docker service:
+docker compose up --build -d dashboard
+```
+
+Open [the dashboard](http://127.0.0.1:8080). The interface is in Russian; documentation is available in
+[English](docs/dashboard.md), [Russian](docs/dashboard.ru.md) and [German](docs/dashboard.de.md).
+The service is intended for local review and has no authentication or public deployment setup.
 
 ## Analyze a configuration
 

@@ -16,6 +16,7 @@ dev = ["pytest>=8,<9"]
 
 [project.scripts]
 da-config-audit = "defensive_ai_config_auditor.cli:main"
+da-config-dashboard = "defensive_ai_config_auditor.dashboard:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

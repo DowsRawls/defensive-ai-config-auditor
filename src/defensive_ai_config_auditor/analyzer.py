@@ -235,7 +235,21 @@ def analyze_file(
     if domain not in DOMAINS:
         raise AnalysisError(f"unsupported domain: {domain}")
     enabled_rules = _resolve_rules(domain, selected_rules)
-    text = _read_config(path)
+    return analyze_text(_read_config(path), domain, str(path), enabled_rules)
+
+
+def analyze_text(
+    text: str,
+    domain: str,
+    filename: str = "configuration",
+    selected_rules: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Analyze bounded in-memory input without persisting it."""
+    if len(text.encode("utf-8")) > MAX_CONFIG_BYTES:
+        raise AnalysisError(f"configuration exceeds {MAX_CONFIG_BYTES} bytes")
+    if domain not in DOMAINS:
+        raise AnalysisError(f"unsupported domain: {domain}")
+    enabled_rules = _resolve_rules(domain, selected_rules)
     analyzers = {
         "docker": _analyze_docker,
         "nginx": _analyze_nginx,
@@ -245,7 +259,7 @@ def analyze_file(
         finding for finding in analyzers[domain](text) if finding["id"] in enabled_rules
     ]
     return {
-        "file": str(path),
+        "file": filename,
         "domain": domain,
         "ruleset_version": RULESET_VERSION,
         "enabled_rules": list(enabled_rules),
