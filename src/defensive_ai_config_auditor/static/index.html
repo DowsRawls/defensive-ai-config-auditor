@@ -4,48 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Config Auditor — панель анализа</title>
+  <meta name="description" content="Локальная проверка конфигураций Docker Compose, Nginx и SSH. Находки, объяснения и рекомендации в одном рабочем пространстве.">
+  <title>Config Auditor — проверка конфигураций</title>
   <link rel="stylesheet" href="/dashboard.css">
   <script src="/dashboard.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#configuration">Перейти к редактору</a>
   <aside class="sidebar" aria-label="Навигация">
-    <a class="brand" href="/" aria-label="Config Auditor, главная"><span class="brand-mark">C<span>✓</span></span><span>config<span class="brand-light">auditor</span><small>DEFENSIVE REVIEW</small></span></a>
+    <a class="brand" href="#workspace" aria-label="Config Auditor, главная"><span class="brand-mark" aria-hidden="true">{<span>✓</span>}</span><span>config<span class="brand-light">auditor</span><small>БЕЗОПАСНОСТЬ КОНФИГУРАЦИЙ</small></span></a>
     <div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-    <nav><a class="nav-item active" href="#workspace" aria-current="page"><span aria-hidden="true">▦</span> Анализ конфигурации</a><a class="nav-item" href="#catalog"><span aria-hidden="true">≡</span> Каталог правил <span class="nav-count" id="rule-count">—</span></a></nav>
-    <div class="sidebar-note"><span class="note-icon" aria-hidden="true">◇</span><strong>Вы контролируете изменения</strong><p>Панель даёт рекомендации. Конфигурации остаются без изменений.</p><span class="small-tag">ADVISORY ONLY</span></div>
-    <div class="sidebar-footer"><span class="status-dot" id="connection-dot"></span><span id="connection">Подключение…</span><span class="version">v0.1</span></div>
+    <nav>
+      <a class="nav-item active" href="#workspace" aria-current="page"><span class="nav-icon" aria-hidden="true">⌘</span> Анализ конфигурации <span class="nav-arrow" aria-hidden="true">↗</span></a>
+      <a class="nav-item" href="#catalog"><span class="nav-icon" aria-hidden="true">≡</span> Каталог правил <span class="nav-count" id="rule-count">—</span></a>
+    </nav>
+    <div class="sidebar-domains"><div class="nav-label">ПОДДЕРЖИВАЕМЫЕ ФОРМАТЫ</div><span><i class="format-dot docker"></i>Docker Compose</span><span><i class="format-dot nginx"></i>Nginx</span><span><i class="format-dot linux"></i>Linux · SSH</span></div>
+    <div class="sidebar-note"><span class="note-icon" aria-hidden="true">◇</span><strong>Решение остаётся за вами</strong><p>Изучите рекомендации и проверьте изменения перед применением.</p><span class="small-tag">ТОЛЬКО РЕКОМЕНДАЦИИ</span></div>
+    <div class="sidebar-footer" role="status"><span class="status-dot" id="connection-dot"></span><span id="connection">Подключение…</span><span class="version">v0.1</span></div>
   </aside>
   <main id="workspace">
-    <header class="topbar"><div class="breadcrumb">Рабочее пространство <span>/</span> <strong>Анализ</strong></div><span class="local-badge">◉ Локальный анализ</span></header>
+    <header class="topbar"><div class="breadcrumb">Рабочее пространство <span>/</span> <strong id="breadcrumb-current">Анализ</strong></div><span class="local-badge"><span class="status-dot online" aria-hidden="true"></span> Локальная обработка</span></header>
     <div class="page-content">
-      <section class="page-heading"><div><div class="eyebrow">CONFIGURATION SECURITY</div><h1>Проверка конфигурации</h1><p>Находите риски. Изучайте причины. Принимайте решения.</p></div><button id="export" class="button secondary" disabled><span aria-hidden="true">↓</span> Экспорт JSON</button></section>
+      <section class="page-heading"><div><div class="eyebrow"><span></span> CONFIGURATION SECURITY</div><h1>Проверка конфигурации<span class="heading-dot">.</span></h1><p>От конфигурации к понятным рискам и конкретным рекомендациям.</p></div><button id="export" class="button secondary" disabled title="Сначала выполните проверку"><span aria-hidden="true">↓</span> Экспорт JSON</button></section>
       <section class="metrics" aria-label="Результаты последнего анализа">
-        <div class="metric"><div class="metric-caption">Всего находок <span aria-hidden="true">⌕</span></div><div class="metric-value" id="total">—</div><small id="metric-note">Запустите первую проверку</small></div>
-        <div class="metric"><div class="metric-caption"><span class="severity-dot high"></span> Высокий риск</div><div class="metric-value" id="high">—</div><small>Требуют приоритетного внимания</small></div>
-        <div class="metric"><div class="metric-caption"><span class="severity-dot medium"></span> Средний риск</div><div class="metric-value" id="medium">—</div><small>Проверьте в контексте системы</small></div>
-        <div class="metric"><div class="metric-caption"><span class="severity-dot low"></span> Правил в проверке</div><div class="metric-value" id="enabled">—</div><small id="domain-note">Docker Compose</small></div>
+        <div class="metric"><div class="metric-caption">Всего находок <span class="metric-symbol" aria-hidden="true">⌕</span></div><div class="metric-bottom"><div class="metric-value" id="total">—</div><small id="metric-note">Ожидание проверки</small></div></div>
+        <div class="metric"><div class="metric-caption"><span class="severity-dot high"></span> Высокий риск</div><div class="metric-bottom"><div class="metric-value" id="high">—</div><small>В первую очередь</small></div></div>
+        <div class="metric"><div class="metric-caption"><span class="severity-dot medium"></span> Средний риск</div><div class="metric-bottom"><div class="metric-value" id="medium">—</div><small>Требует внимания</small></div></div>
+        <div class="metric"><div class="metric-caption"><span class="severity-dot low"></span> Проверено правил</div><div class="metric-bottom"><div class="metric-value" id="enabled">—</div><small id="domain-note">После запуска анализа</small></div></div>
       </section>
-      <div class="work-grid">
-        <section class="panel editor-panel" aria-labelledby="editor-heading"><div class="panel-heading"><div><h2 id="editor-heading">Конфигурация</h2><p>Вставьте текст или откройте локальный файл</p></div><span class="step">01</span></div>
+      <div class="workspace-caption"><span><span class="status-dot" id="analysis-dot"></span><span id="analysis-status" role="status">Готово к работе</span></span><span>01 Конфигурация <span class="workflow-arrow" aria-hidden="true">→</span> 02 Результаты <span class="workflow-arrow" aria-hidden="true">→</span> 03 Ручная проверка</span></div>
+      <div class="work-grid" id="work-grid">
+        <section class="panel editor-panel" aria-labelledby="editor-heading">
+          <div class="panel-heading"><div><h2 id="editor-heading"><span class="section-number">01</span> Конфигурация</h2><p>Вставьте текст или перетащите файл в редактор</p></div><button type="button" id="expand-editor" class="icon-button" aria-label="Расширить редактор" aria-pressed="false" title="Расширить редактор">⤢</button></div>
           <form id="analysis-form">
-            <label class="field-label" for="domain">Тип конфигурации</label><select id="domain"><option value="docker">Docker Compose</option><option value="nginx">Nginx</option><option value="linux">Linux · SSH</option></select>
-            <div class="editor-toolbar"><span id="filename">compose.yaml</span><div><button type="button" class="text-button" id="sample">Пример</button><button type="button" class="text-button" id="upload">Открыть файл</button></div></div>
-            <label class="sr-only" for="configuration">Текст конфигурации</label><textarea id="configuration" spellcheck="false" placeholder="services:&#10;  app:&#10;    image: nginx:alpine" required></textarea><input type="file" id="file-input" class="sr-only" accept=".yaml,.yml,.conf,.config,.txt">
-            <div class="editor-meta"><span id="line-count">0 строк</span><span>UTF-8 · до 1 МБ</span></div>
+            <div class="domain-row"><div class="domain-field"><label class="field-label" for="domain">Тип конфигурации</label><select id="domain"><option value="docker">Docker Compose</option><option value="nginx">Nginx</option><option value="linux">Linux · SSH</option></select></div><span class="domain-rules" id="domain-rules">Загрузка правил…</span></div>
+            <div class="editor-shell" id="drop-zone">
+              <div class="editor-toolbar"><span class="editor-file"><span class="file-icon" aria-hidden="true">⌘</span><span id="filename" title="compose.yaml">compose.yaml</span></span><div><button type="button" class="text-button" id="sample">Пример</button><span class="toolbar-separator"></span><button type="button" class="text-button" id="upload">↑ Открыть файл</button></div></div>
+              <div class="code-editor"><div id="line-numbers" class="line-numbers" aria-hidden="true"></div><label class="sr-only" for="configuration">Текст конфигурации</label><textarea id="configuration" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="editor-help" placeholder="# Вставьте конфигурацию сюда&#10;# или загрузите пример для знакомства&#10;&#10;services:&#10;  app:&#10;    image: nginx:alpine" required></textarea></div>
+              <div class="drop-overlay" aria-hidden="true"><span>↓</span>Отпустите файл для загрузки<small>Один текстовый файл в UTF-8, до 1 МБ</small></div>
+              <div class="editor-statusbar"><span id="line-count">0 строк</span><span id="cursor-position">Стр. 1, стлб. 1</span><span>UTF-8</span></div>
+            </div>
+            <input type="file" id="file-input" class="sr-only" tabindex="-1" aria-label="Выбрать файл конфигурации" accept=".yaml,.yml,.conf,.config,.txt,sshd_config">
+            <div class="editor-meta"><span id="editor-help">Один файл · UTF-8 · до 1 МБ</span><button type="button" class="text-button" id="clear" disabled>Очистить</button></div>
+            <div id="undo-note" class="undo-note" hidden><span id="undo-message" role="status"></span><button type="button" class="text-button" id="undo">Отменить</button></div>
             <div id="error" class="error" role="alert" hidden></div>
-            <button class="button primary" id="analyze" type="submit"><span aria-hidden="true">⌕</span> Проверить конфигурацию <span aria-hidden="true">→</span></button>
-            <p class="privacy-note">Текст обрабатывается в памяти локального сервера и не сохраняется панелью.</p>
+            <button class="button primary" id="analyze" type="submit"><span class="analyze-icon" aria-hidden="true">⌕</span><span id="analyze-label">Проверить конфигурацию</span><kbd>Ctrl ↵</kbd></button>
+            <p class="privacy-note"><span aria-hidden="true">◇</span> Обработка в памяти локального сервера, без сохранения текста.</p>
           </form>
         </section>
-        <section class="panel results-panel" aria-labelledby="results-heading" aria-busy="false"><div class="panel-heading"><div><h2 id="results-heading">Результаты анализа <span class="count-badge" id="results-count">0</span></h2><p id="result-subtitle">Рекомендации появятся после проверки</p></div><span class="step">02</span></div>
-          <div class="result-tools"><div class="filter-group" aria-label="Фильтр по риску"><button class="filter selected" type="button" data-filter="all" aria-pressed="true">Все</button><button class="filter" type="button" data-filter="high" aria-pressed="false">Высокий</button><button class="filter" type="button" data-filter="medium" aria-pressed="false">Средний</button></div><label class="search-label"><span class="sr-only">Поиск находок</span><input type="search" id="search" placeholder="Поиск по находкам"></label></div>
-          <div id="results" aria-live="polite"><div class="empty-state"><div class="empty-symbol" aria-hidden="true">⌕</div><h3>Начните с конфигурации</h3><p>Откройте файл или вставьте его содержимое.<br>Для знакомства с панелью загрузите пример.</p><button class="button secondary" type="button" id="empty-sample">Загрузить пример</button></div></div>
-          <div class="results-footnote"><span aria-hidden="true">ⓘ</span> Отсутствие находок не гарантирует безопасность. Каждую рекомендацию проверяет человек.</div>
+        <section class="panel results-panel" id="results-panel" aria-labelledby="results-heading" aria-busy="false">
+          <div class="panel-heading"><div><h2 id="results-heading"><span class="section-number">02</span> Результаты анализа <span class="count-badge" id="results-count">0</span></h2><p id="result-subtitle">Здесь появятся находки и рекомендации</p></div><span class="result-state" id="result-state">ОЖИДАНИЕ</span></div>
+          <div id="stale-note" class="stale-note" role="status" hidden><strong>Конфигурация изменена</strong><span>Ниже предыдущий результат. Повторите проверку, чтобы обновить отчёт.</span><button class="text-button" type="button" id="reanalyze">Проверить снова →</button></div>
+          <div class="result-tools"><div class="filter-group" role="group" aria-label="Фильтр по риску"><button class="filter selected" type="button" data-filter="all" aria-pressed="true">Все <span id="filter-all">0</span></button><button class="filter" type="button" data-filter="high" aria-pressed="false"><i class="severity-dot high" aria-hidden="true"></i>Высокий <span id="filter-high">0</span></button><button class="filter" type="button" data-filter="medium" aria-pressed="false"><i class="severity-dot medium" aria-hidden="true"></i>Средний <span id="filter-medium">0</span></button></div><label class="search-label"><span aria-hidden="true">⌕</span><span class="sr-only">Поиск находок</span><input type="search" id="search" placeholder="Найти в результатах…"></label></div>
+          <div class="results-summary" id="results-summary" hidden><span id="visible-count" role="status"></span><label><span class="sr-only">Сортировка находок</span><select id="sort"><option value="severity">Сначала высокий риск</option><option value="line">По строке в файле</option></select></label></div>
+          <div id="results"><div class="empty-state"><div class="empty-illustration" aria-hidden="true"><span class="illustration-line"></span><span class="illustration-line"></span><span class="illustration-line"></span><span class="illustration-search">⌕</span></div><span class="empty-eyebrow">ВАШ ПЕРВЫЙ АНАЛИЗ</span><h3>Посмотрим, что в конфигурации</h3><p>Добавьте файл в редактор и запустите проверку.<br>Или начните с небольшого примера.</p><button class="button secondary" type="button" id="empty-sample">Загрузить пример <span aria-hidden="true">↗</span></button><div class="empty-formats">Docker Compose <span>·</span> Nginx <span>·</span> SSH</div></div></div>
+          <div class="results-footnote"><span class="info-icon" aria-hidden="true">i</span><span>Проверка покрывает правила из каталога. Отсутствие находок не гарантирует безопасность системы.</span></div>
         </section>
       </div>
-      <section class="panel catalog" id="catalog" aria-labelledby="catalog-heading"><div class="panel-heading"><div><h2 id="catalog-heading">Прозрачные правила проверки</h2><p>Детерминированные проверки для Docker, Nginx и SSH</p></div><span class="catalog-version" id="rules-version">RULESET —</span></div><div id="rules" class="rules-grid"><p class="muted">Загрузка правил…</p></div></section>
-      <footer class="page-footer"><span>Config Auditor · Defensive configuration review</span><span>Конфигурация → анализ → ручная проверка</span></footer>
+      <section class="panel catalog" id="catalog" aria-labelledby="catalog-heading"><div class="panel-heading"><div><div class="eyebrow">ПОНЯТНЫЙ ОХВАТ ПРОВЕРКИ</div><h2 id="catalog-heading">Каталог правил</h2><p>Изучите, какие настройки проверяет анализатор и почему они важны.</p></div><span class="catalog-version" id="rules-version">RULESET —</span></div><div class="catalog-tools"><div class="catalog-filters" role="group" aria-label="Тип правил"><button type="button" class="catalog-filter selected" data-domain="all" aria-pressed="true">Все форматы</button><button type="button" class="catalog-filter" data-domain="docker" aria-pressed="false">Docker Compose</button><button type="button" class="catalog-filter" data-domain="nginx" aria-pressed="false">Nginx</button><button type="button" class="catalog-filter" data-domain="linux" aria-pressed="false">SSH</button></div><span id="catalog-count" class="muted" role="status"></span></div><div id="rules" class="rules-list"><p class="catalog-message muted">Загрузка правил…</p></div></section>
+      <footer class="page-footer"><span><span class="footer-mark" aria-hidden="true">{✓}</span> Config Auditor <span class="footer-divider">/</span> Defensive configuration review</span><span>Локально. Прозрачно. Под вашим контролем.</span></footer>
     </div>
   </main>
 </body>

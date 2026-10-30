@@ -1,6 +1,11 @@
 # Defensive AI Configuration Auditor
 
-[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md)
+**Choose your language / Выберите язык / Sprache wählen**
+
+| English | Русский | Deutsch |
+| --- | --- | --- |
+| **Project instructions · current language** | [Инструкция по проекту →](README.ru.md) | [Projektanleitung →](README.de.md) |
+| [Dashboard guide →](docs/dashboard.md) | [Руководство по панели →](docs/dashboard.ru.md) | [Dashboard-Anleitung →](docs/dashboard.de.md) |
 
 An honest, minimal research MVP for evaluating whether an AI-assisted reviewer can identify and safely remediate security misconfigurations in Docker Compose, Nginx, and Linux service configurations.
 
