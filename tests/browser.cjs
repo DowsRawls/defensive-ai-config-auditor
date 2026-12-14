@@ -30,6 +30,14 @@ const {createInterface}=require('node:readline');
     assert.equal(await page.textContent('#total'),'3');
     await page.waitForSelector('.flagged');
     await shot('workspace');
+    await nav('lab');await click('preview');
+    await page.waitForSelector('#previews code');
+    await click('proposal');await page.waitForSelector('#patch .plus');
+    page.once('dialog',dialog=>dialog.accept());
+    await click('accept');
+    await page.waitForSelector('#workspace:not([hidden])');
+    assert((await page.inputValue('#configuration')).includes('privileged: false'));
+    await click('undo');
     await page.locator('.line-link').first().click();
     await page.locator('#configuration').fill('services: {}');
     assert(await page.isDisabled('#export'));
@@ -66,7 +74,7 @@ const {createInterface}=require('node:readline');
     await click('theme');
     await page.setViewportSize({width:390,height:844});
     await shot('mobile');
-    for(const key of ['workspace','catalog','history','overview','projects','compare','settings']){
+    for(const key of ['workspace','catalog','history','overview','projects','compare','lab','settings']){
       await nav(key);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),key+' overflow');
     }

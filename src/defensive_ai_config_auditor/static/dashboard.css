@@ -404,3 +404,11 @@ body > :not(#print) {display:none!important}
 #configuration {letter-spacing:normal}
 .nav-item {white-space:nowrap}
 @media(min-width:901px) and (max-height:950px){.code-editor{height:238px}.page-content{padding-top:24px}.page-heading{margin-bottom:18px}}
+
+#lab .row,#confirmation,#previews {margin:16px 0}
+#confirmation,#previews details {padding:16px;border:1px solid var(--line);border-radius:8px;margin-top:12px}
+#lab label {display:inline-flex;align-items:center;gap:8px;font-size:13px}
+#lab .primary {background:#147d71;color:white;display:block;margin:10px 0}
+#lab .primary[hidden] {display:none}
+#lab pre {background:var(--bg);padding:12px}
+#lab pre:empty {display:none}

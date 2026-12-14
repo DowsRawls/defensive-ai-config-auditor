@@ -9,6 +9,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .assistant import prepare, run_review, proposal
 from .workspace import History, analyze_batch
 from .baseline import _validate_report
 from .reporting import to_sarif, to_html
@@ -20,6 +21,7 @@ MAX_REQUEST_BYTES = MAX_CONFIG_BYTES * 6 + 4096
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
+    models: list[str] = []
     history: History | None = None
     assets = {"/": ("index.html", "text/html"),
               "/dashboard.css": ("dashboard.css", "text/css"),
@@ -43,7 +45,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         if self.path == "/api/health":
-            self._json(200, {"status": "ok", "advisory_only": True, "history": self.history is not None})
+            self._json(200, {"status": "ok", "advisory_only": True, "history": self.history is not None, "models": self.models})
         elif self.path == "/api/rules":
             self._json(200, rules_report())
         elif self.path in self.assets:
@@ -54,6 +56,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def _post(self, payload: dict[str,Any]) -> object:
         history = self.history
+        if self.path == "/api/preview":
+            return prepare(payload,self.models)
+        if self.path == "/api/review":
+            return run_review(payload,self.models)
+        if self.path == "/api/proposal":
+            return proposal(payload)
         if self.path == "/api/analyze":
             if set(payload) - {"text", "domain", "filename"}:
                 raise ValueError("invalid fields")
@@ -95,7 +103,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         if self.path not in {"/api/analyze","/api/batch","/api/export","/api/diff",
-                             "/api/load","/api/history","/api/delete","/api/compare"}:
+                             "/api/preview","/api/review","/api/proposal","/api/load","/api/history","/api/delete","/api/compare"}:
             self._json(404, {"error":"not found"})
             return
         origin = self.headers.get("Origin")
@@ -134,7 +142,10 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--history",type=Path,help="Enable explicit saves to a local SQLite file")
+    parser.add_argument("--ollama-model",action="append",default=[])
+    parser.add_argument("--cloud-model",action="append",default=[])
     args = parser.parse_args()
+    DashboardHandler.models = ["ollama:"+m for m in args.ollama_model] + ["cloud:"+m for m in args.cloud_model]
     if args.history:
         DashboardHandler.history = History(args.history)
     server = ThreadingHTTPServer((args.host, args.port), DashboardHandler)

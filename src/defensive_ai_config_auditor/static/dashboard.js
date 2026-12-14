@@ -48,6 +48,7 @@ const pages={
   history:['◷','История проверок|History|Verlauf','Последние 500 сохранённых отчётов|Latest 500 saved reports|Letzte 500 gespeicherte Berichte'],
   compare:['⇄','Сравнение|Compare|Vergleich','Отчёты и изменения конфигурации|Reports and configuration changes|Berichte und Konfigurationsänderungen'],
   catalog:['≡','Каталог правил|Rule catalog|Regelkatalog','Выберите правила для текущего сеанса|Choose checks for this session|Regeln für diese Sitzung auswählen'],
+  lab:["✧","ИИ-лаборатория|AI lab|KI-Labor","Помощник и независимое сравнение|Assistant and independent comparison|Assistent und unabhängiger Vergleich"],
   settings:['⚙','Настройки|Settings|Einstellungen','Язык, оформление и хранение данных|Language, theme and storage|Sprache, Design und Speicherung']
 };
 const levels={all:'Все|All|Alle',high:'Высокий|High|Hoch',medium:'Средний|Medium|Mittel',low:'Низкий|Low|Niedrig'};
@@ -408,6 +409,93 @@ on('copy-current',()=>{$('left').value=editor.value;$('diff').replaceChildren();
 for(const k of ['left','right'])$(k).oninput=()=>$('diff').replaceChildren();
 on('create-project',()=>useProject($('new-project').value));
 on('refresh',()=>refresh().catch(failure));$('project-filter').onchange=renderHistory;
+let models=[], prepared=[], draft=null, revision=0, pending=false, labStamp='';
+function resetReview(force=false){
+  const next=JSON.stringify([change,index,domain(),selection(),lang]);
+  if(!force && labStamp===next)return;
+  revision++;prepared=[];draft=null;labStamp=next;
+  $('previews').replaceChildren();$('ai-results').replaceChildren();
+  $('patch').replaceChildren();$('accept').hidden=true;$('consent').checked=false;
+  $('send').disabled=true;$('confirmation').hidden=true;
+  $('active-file').textContent=files[index].filename;
+  $('models').hidden=$('mode').value==='standard';
+  $('models-hint').textContent=$('models').hidden?t('Без передачи модели|No model transfer|Keine Modellanfrage'):
+    models.length?t('Выберите модели|Select models|Modelle auswählen'):t('Модели не настроены. См. настройки.|No models configured. See settings.|Keine Modelle konfiguriert. Siehe Einstellungen.');
+}
+document.addEventListener('health',event=>{
+  models=event.detail.models||[];
+  $('models').replaceChildren();
+  for(const name of models){
+    const label=make('label'),input=make('input');
+    input.type='checkbox';input.value=name;input.onchange=()=>resetReview(true);
+    label.append(input,document.createTextNode(' '+name));$('models').append(label);
+  }
+  resetReview(true);
+});
+$('mode').onchange=()=>resetReview(true);
+document.addEventListener('input-state',()=>resetReview());
+document.addEventListener('translate',()=>resetReview(true));
+on('preview',async()=>{
+  if(pending)return;
+  resetReview(true);
+  const marker=revision, mode=$('mode').value, selected=all('#models input:checked').map(i=>i.value);
+  const input={domain:domain(),rules:selection(),files:[files[index]]};
+  try{
+    if(mode!=='standard' && (!selected.length||(mode==='assist'&&selected.length!==1))){
+      $('previews').textContent=t('Выберите одну модель для помощника или несколько для сравнения.|Select one assistant or multiple models to compare.|Ein Assistenzmodell oder mehrere zum Vergleich auswählen.');return;
+    }
+    const report=await api('batch',input);
+    if(marker!==revision)return;
+    if(report.failed_files)throw Error();
+    const keys=report.reports[0].findings.map(f=>f.id);
+    $('previews').append(make('h3',t('Правила|Rules|Regeln')+' · '+keys.length),make('code',keys.join(', ')));
+    if(mode==='standard')return;
+    for(const model of selected){
+      const packet=await api('preview',{model,domain:domain(),text:editor.value,rules:selection(),language:lang,mode});
+      if(marker!==revision)return;
+      prepared.push(packet);
+      const review=make('details');review.open=true;
+      review.append(make('summary',model),make('pre',packet.request.messages.map(m=>m.role+'\n'+(m.role==='user'?JSON.stringify(JSON.parse(m.content),null,2):m.content)).join('\n\n')));
+      $('previews').append(review);
+    }
+    $('confirmation').hidden=false;
+  }catch(e){failure(e);}
+});
+$('consent').onchange=()=>{$('send').disabled=!$('consent').checked||pending;};
+on('send',async()=>{
+  if(pending||!$('consent').checked||!prepared.length)return;
+  const marker=revision,queue=prepared;
+  pending=true;$('preview').disabled=true;$('confirmation').hidden=true;
+  try{
+    for(const packet of queue){
+      if(marker!==revision)break;
+      const title=make('h3',packet.request.model+' …');
+      $('ai-results').append(title);
+      try{
+        const data=await api('review',{...packet,confirm:true},100000);
+        if(marker!==revision)break;
+        const result=data.result;
+        title.textContent=data.model+' · '+(result.decision==='insufficient_context'?t('Недостаточно данных|Insufficient context|Kontext fehlt'):Math.round(100*result.confidence)+'%');
+        $('ai-results').append(make('code',result.finding_ids.join(', ')),make('p',result.explanation),make('p',result.recommendation),
+          make('small',data.duration_ms+' ms · '+data.input_tokens+' / '+data.output_tokens+' tokens · USD '+(data.cost_usd??'—')));
+      }catch{title.textContent=packet.request.model+' · '+t('Нет корректного ответа|Invalid or missing response|Keine gültige Antwort');}
+    }
+  }finally{pending=false;$('preview').disabled=false;prepared=[];}
+});
+on('proposal',async()=>{
+  const marker=revision,before=editor.value;
+  try{
+    const reply=await api('proposal',{text:before,domain:domain(),rules:selection()});
+    const result=await api('diff',{before,after:reply.text});
+    if(marker!==revision)return;
+    draft=reply.text;showDiff($('patch'),result.diff);$('accept').hidden=!result.diff;
+  }catch(e){failure(e);}
+});
+on('accept',()=>{
+  if(!draft||!confirm(t('Изменить только текущий текст в редакторе?|Update editor text only?|Nur den Text im Editor ändern?')))return;
+  undo={files,index};files=files.map((f,n)=>n===index?{...f,text:draft}:f);change++;showFile(index);location.hash='workspace';
+});
+
 async function initialize(){
   try{
     const [health,data]=await Promise.all([api('health'),api('rules')]);catalog=data.rules;
