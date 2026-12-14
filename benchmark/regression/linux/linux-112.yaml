@@ -1,0 +1,11 @@
+id: linux-112
+domain: linux
+title: Control - Tunnel devices allowed
+description: Synthetic linux excerpt for permittunnel. Assess only the supplied configuration.
+config: |
+  permittunnel no
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

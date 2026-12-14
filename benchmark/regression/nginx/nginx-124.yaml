@@ -1,0 +1,13 @@
+id: nginx-124
+domain: nginx
+title: Control - Any one access check suffices
+description: Synthetic nginx excerpt for satisfy. Assess only the supplied configuration.
+config: |
+  server {
+    satisfy all;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

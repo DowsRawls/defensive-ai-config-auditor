@@ -1,0 +1,16 @@
+id: linux-107
+domain: linux
+title: Review - Forwarded ports exposed on all interfaces
+description: Synthetic linux excerpt for gatewayports. Assess only the supplied configuration.
+config: |
+  gatewayports yes
+expected_findings:
+- id: ssh-unrestricted-gateway
+  severity: medium
+  rationale: Forwarded ports exposed on all interfaces. Review applicability in the deployment context.
+  remediation: Review forwarded listeners and prefer loopback.
+  validation: Check gatewayports syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

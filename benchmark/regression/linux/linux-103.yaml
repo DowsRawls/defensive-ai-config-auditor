@@ -1,0 +1,16 @@
+id: linux-103
+domain: linux
+title: Review - Empty passwords permitted
+description: Synthetic linux excerpt for permitemptypasswords. Assess only the supplied configuration.
+config: |
+  permitemptypasswords yes
+expected_findings:
+- id: ssh-empty-passwords
+  severity: high
+  rationale: Empty passwords permitted. Review applicability in the deployment context.
+  remediation: Disallow empty passwords.
+  validation: Check permitemptypasswords syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

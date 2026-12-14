@@ -1,0 +1,13 @@
+id: nginx-122
+domain: nginx
+title: Control - OCSP response verification explicitly off
+description: Synthetic nginx excerpt for ssl_stapling_verify. Assess only the supplied configuration.
+config: |
+  server {
+    ssl_stapling_verify on;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

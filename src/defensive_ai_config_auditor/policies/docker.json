@@ -1,0 +1,156 @@
+{
+  "domain": "docker",
+  "reference": "https://docs.docker.com/reference/compose-file/services/",
+  "rules": [
+    {
+      "id": "privileged-container",
+      "severity": "high",
+      "field": "privileged",
+      "match": "true",
+      "description": "Privileged container",
+      "ru": "Контейнер с расширенными привилегиями",
+      "de": "Privilegierter Container",
+      "remediation": "Disable privileged mode and grant only required capabilities."
+    },
+    {
+      "id": "writable-docker-socket",
+      "severity": "high",
+      "field": "volumes",
+      "match": "@socket",
+      "description": "Writable Docker socket mount",
+      "ru": "Docker socket подключён на запись",
+      "de": "Schreibbarer Docker-Socket",
+      "remediation": "Remove the socket mount or use an authenticated intermediary."
+    },
+    {
+      "id": "root-user-default",
+      "severity": "medium",
+      "field": "user",
+      "match": "@root",
+      "description": "Root or unspecified identity",
+      "ru": "Root или пользователь не задан",
+      "de": "Root oder fehlender Benutzer",
+      "remediation": "Verify the image identity and set a compatible non-root user."
+    },
+    {
+      "id": "writable-root-filesystem",
+      "severity": "medium",
+      "field": "read_only",
+      "match": "@writable",
+      "description": "Read-only root not enforced",
+      "ru": "Нет явного режима только для чтения",
+      "de": "Root-Dateisystem nicht schreibgeschützt",
+      "remediation": "Enable read_only and provide dedicated writable mounts."
+    },
+    {
+      "id": "docker-host-network",
+      "severity": "high",
+      "field": "network_mode",
+      "match": "host",
+      "description": "Shared host network",
+      "ru": "Общая сеть с хостом",
+      "de": "Netzwerk des Hosts",
+      "remediation": "Use an isolated application network."
+    },
+    {
+      "id": "docker-host-pid",
+      "severity": "high",
+      "field": "pid",
+      "match": "host",
+      "description": "Shared process namespace",
+      "ru": "Общие процессы с хостом",
+      "de": "Gemeinsamer Prozessraum",
+      "remediation": "Remove pid host unless process visibility is required."
+    },
+    {
+      "id": "docker-host-ipc",
+      "severity": "high",
+      "field": "ipc",
+      "match": "host",
+      "description": "Shared IPC namespace",
+      "ru": "Общий IPC с хостом",
+      "de": "Gemeinsamer IPC-Raum",
+      "remediation": "Keep IPC namespaces separate."
+    },
+    {
+      "id": "docker-host-uts",
+      "severity": "medium",
+      "field": "uts",
+      "match": "host",
+      "description": "Shared host identifiers",
+      "ru": "Общие идентификаторы хоста",
+      "de": "Gemeinsame Host-Identität",
+      "remediation": "Remove host UTS sharing."
+    },
+    {
+      "id": "docker-host-userns",
+      "severity": "medium",
+      "field": "userns_mode",
+      "match": "host",
+      "description": "Host user namespace",
+      "ru": "Общее пространство пользователей",
+      "de": "Benutzerraum des Hosts",
+      "remediation": "Review user mapping and avoid host namespace overrides."
+    },
+    {
+      "id": "docker-all-capabilities",
+      "severity": "high",
+      "field": "cap_add",
+      "match": "ALL",
+      "description": "All capabilities granted",
+      "ru": "Выданы все возможности ядра",
+      "de": "Alle Capabilities aktiviert",
+      "remediation": "List only capabilities the service needs."
+    },
+    {
+      "id": "docker-admin-capability",
+      "severity": "high",
+      "field": "cap_add",
+      "match": "SYS_ADMIN",
+      "description": "Broad administration capability",
+      "ru": "Широкие права администрирования",
+      "de": "Weitreichende Verwaltungsrechte",
+      "remediation": "Remove SYS_ADMIN unless explicitly justified."
+    },
+    {
+      "id": "docker-unconfined-seccomp",
+      "severity": "high",
+      "field": "security_opt",
+      "match": "seccomp=unconfined",
+      "description": "Seccomp profile disabled",
+      "ru": "Отключён профиль seccomp",
+      "de": "Seccomp-Profil deaktiviert",
+      "remediation": "Restore a compatible seccomp profile."
+    },
+    {
+      "id": "docker-unconfined-apparmor",
+      "severity": "high",
+      "field": "security_opt",
+      "match": "apparmor=unconfined",
+      "description": "AppArmor profile disabled",
+      "ru": "Отключён профиль AppArmor",
+      "de": "AppArmor-Profil deaktiviert",
+      "remediation": "Use a reviewed AppArmor profile where supported."
+    },
+    {
+      "id": "docker-unlimited-pids",
+      "severity": "medium",
+      "field": "pids_limit",
+      "match": "-1",
+      "description": "Unlimited process count",
+      "ru": "Нет лимита процессов",
+      "de": "Unbegrenzte Prozesszahl",
+      "remediation": "Set a process budget based on peak workload."
+    },
+    {
+      "id": "docker-host-cgroup",
+      "severity": "medium",
+      "field": "cgroup",
+      "match": "host",
+      "description": "Shared host cgroup namespace",
+      "ru": "Общее пространство cgroup",
+      "de": "Gemeinsamer cgroup-Raum",
+      "remediation": "Use a private cgroup namespace where supported."
+    }
+  ]
+}

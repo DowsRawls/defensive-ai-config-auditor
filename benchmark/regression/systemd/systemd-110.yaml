@@ -1,0 +1,14 @@
+id: systemd-110
+domain: systemd
+title: Control - Home directory isolation disabled
+description: Synthetic systemd excerpt for ProtectHome. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  ProtectHome=yes
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

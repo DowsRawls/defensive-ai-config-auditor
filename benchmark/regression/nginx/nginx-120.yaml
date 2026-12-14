@@ -1,0 +1,13 @@
+id: nginx-120
+domain: nginx
+title: Control - Session tickets require key rotation
+description: Synthetic nginx excerpt for ssl_session_tickets. Assess only the supplied configuration.
+config: |
+  server {
+    ssl_session_tickets off;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

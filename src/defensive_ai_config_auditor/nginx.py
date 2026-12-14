@@ -14,6 +14,8 @@ class Block:
     parent: Block | None = None
     directives: list[tuple[str, list[str], int]] = field(default_factory=list)
 
+    upload: bool = False
+
     def has(self, key: str) -> bool:
         return any(k == key for k, _, _ in self.directives) or bool(self.parent and self.parent.has(key))
 
@@ -88,6 +90,7 @@ def parse_blocks(text: str) -> list[Block]:
                 raise ValueError("nginx block nesting limit exceeded")
             target = f"{current.target}/{label}-{counts[key]}"
             current = Block(name, line, target, current)
+            current.upload = name == "location" and any("upload" in path.lower() for path in words[1:])
             blocks.append(current)
         elif token == ";" and words:
             current.directives.append((words[0].lower(), words[1:], line))

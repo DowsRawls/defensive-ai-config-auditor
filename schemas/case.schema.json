@@ -7,7 +7,7 @@
   "required": ["id", "domain", "title", "description", "config", "expected_findings", "human_review"],
   "properties": {
     "id": {"type": "string", "pattern": "^[a-z]+-[0-9]{3}$"},
-    "domain": {"enum": ["docker", "nginx", "linux"]},
+    "domain": {"enum": ["docker", "nginx", "linux", "systemd", "permissions", "kubernetes", "dockerfile", "postgresql", "redis"]},
     "title": {"type": "string", "minLength": 3},
     "description": {"type": "string", "minLength": 10},
     "config": {"type": "string", "minLength": 1},

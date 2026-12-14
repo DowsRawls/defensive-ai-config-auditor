@@ -1,0 +1,19 @@
+id: systemd-113
+domain: systemd
+title: Review - Kernel tunable protection off
+description: Synthetic systemd excerpt for ProtectKernelTunables. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  ProtectKernelTunables=no
+expected_findings:
+- id: unit-kernel-tunables
+  severity: medium
+  rationale: Kernel tunable protection off. Review applicability in the deployment context.
+  remediation: Enable protection if the unit needs no kernel changes.
+  validation: Check ProtectKernelTunables syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

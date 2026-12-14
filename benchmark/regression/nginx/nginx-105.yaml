@@ -1,0 +1,16 @@
+id: nginx-105
+domain: nginx
+title: Review - No explicit upload limit in this excerpt
+description: Synthetic nginx excerpt for client_max_body_size. Assess only the supplied configuration.
+config: |
+  server { location /upload { proxy_pass http://app; } }
+expected_findings:
+- id: request-body-limit-not-explicit
+  severity: medium
+  rationale: No explicit upload limit in this excerpt. Review applicability in the deployment context.
+  remediation: Check inherited limits and set a size appropriate to uploads.
+  validation: Check client_max_body_size syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

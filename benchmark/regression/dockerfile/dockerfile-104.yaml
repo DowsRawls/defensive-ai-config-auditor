@@ -1,0 +1,11 @@
+id: dockerfile-104
+domain: dockerfile
+title: Control - Floating latest tag
+description: Synthetic dockerfile excerpt for FROM. Assess only the supplied configuration.
+config: |
+  FROM example/web:1
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

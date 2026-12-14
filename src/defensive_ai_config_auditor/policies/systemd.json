@@ -1,0 +1,106 @@
+{
+  "domain": "systemd",
+  "reference": "https://man7.org/linux/man-pages/man5/systemd.exec.5.html",
+  "rules": [
+    {
+      "id": "service-root-without-justification",
+      "severity": "high",
+      "field": "User",
+      "match": "@service",
+      "description": "System service uses root or default identity",
+      "ru": "Системная служба с root или без User",
+      "de": "Systemdienst mit Root oder Standardkonto",
+      "remediation": "Check the system unit context and assign a dedicated identity where possible."
+    },
+    {
+      "id": "unit-new-privileges",
+      "severity": "high",
+      "field": "NoNewPrivileges",
+      "match": "no,false,0,off",
+      "description": "Privilege restriction explicitly disabled",
+      "ru": "Ограничение привилегий отключено",
+      "de": "Privilegienbeschränkung deaktiviert",
+      "remediation": "Test the service with NoNewPrivileges enabled."
+    },
+    {
+      "id": "unit-shared-tmp",
+      "severity": "medium",
+      "field": "PrivateTmp",
+      "match": "no,false,0,off",
+      "description": "Shared temporary directory",
+      "ru": "Общий временный каталог",
+      "de": "Gemeinsames temporäres Verzeichnis",
+      "remediation": "Use private temporary paths unless sharing is required."
+    },
+    {
+      "id": "unit-unprotected-system",
+      "severity": "medium",
+      "field": "ProtectSystem",
+      "match": "no,false,0,off",
+      "description": "System directories not protected by unit",
+      "ru": "Нет защиты системных каталогов",
+      "de": "Systemverzeichnisse ungeschützt",
+      "remediation": "Test ProtectSystem and allow only required writes."
+    },
+    {
+      "id": "unit-home-access",
+      "severity": "medium",
+      "field": "ProtectHome",
+      "match": "no,false,0,off",
+      "description": "Home directory isolation disabled",
+      "ru": "Отключена изоляция домашних каталогов",
+      "de": "Home-Isolation aus",
+      "remediation": "Restrict home access for system services."
+    },
+    {
+      "id": "unit-devices",
+      "severity": "medium",
+      "field": "PrivateDevices",
+      "match": "no,false,0,off",
+      "description": "Device isolation disabled",
+      "ru": "Отключена изоляция устройств",
+      "de": "Geräteisolation aus",
+      "remediation": "Test an isolated device namespace."
+    },
+    {
+      "id": "unit-kernel-tunables",
+      "severity": "medium",
+      "field": "ProtectKernelTunables",
+      "match": "no,false,0,off",
+      "description": "Kernel tunable protection off",
+      "ru": "Нет защиты параметров ядра",
+      "de": "Kernelparameter ungeschützt",
+      "remediation": "Enable protection if the unit needs no kernel changes."
+    },
+    {
+      "id": "unit-kernel-modules",
+      "severity": "medium",
+      "field": "ProtectKernelModules",
+      "match": "no,false,0,off",
+      "description": "Module protection off",
+      "ru": "Нет защиты модулей ядра",
+      "de": "Modulschutz aus",
+      "remediation": "Restrict kernel module changes where supported."
+    },
+    {
+      "id": "unit-cgroups",
+      "severity": "medium",
+      "field": "ProtectControlGroups",
+      "match": "no,false,0,off",
+      "description": "Control group protection off",
+      "ru": "Нет защиты контрольных групп",
+      "de": "Kontrollgruppen ungeschützt",
+      "remediation": "Restrict cgroup changes unless required by the unit."
+    },
+    {
+      "id": "unit-suid",
+      "severity": "medium",
+      "field": "RestrictSUIDSGID",
+      "match": "no,false,0,off",
+      "description": "Set-ID creation restriction off",
+      "ru": "Отключён запрет создания set-ID",
+      "de": "Set-ID-Beschränkung aus",
+      "remediation": "Restrict creation of set-ID files after testing."
+    }
+  ]
+}

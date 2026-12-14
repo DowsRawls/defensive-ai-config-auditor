@@ -1,0 +1,13 @@
+id: nginx-128
+domain: nginx
+title: Control - Non-idempotent upstream retry
+description: Synthetic nginx excerpt for proxy_next_upstream. Assess only the supplied configuration.
+config: |
+  server {
+    proxy_next_upstream error timeout;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

@@ -1,0 +1,19 @@
+id: systemd-117
+domain: systemd
+title: Review - Control group protection off
+description: Synthetic systemd excerpt for ProtectControlGroups. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  ProtectControlGroups=no
+expected_findings:
+- id: unit-cgroups
+  severity: medium
+  rationale: Control group protection off. Review applicability in the deployment context.
+  remediation: Restrict cgroup changes unless required by the unit.
+  validation: Check ProtectControlGroups syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

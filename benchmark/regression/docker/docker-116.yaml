@@ -1,0 +1,15 @@
+id: docker-116
+domain: docker
+title: Control - Shared host identifiers
+description: Synthetic docker excerpt for uts. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

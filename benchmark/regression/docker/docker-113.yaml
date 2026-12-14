@@ -1,0 +1,21 @@
+id: docker-113
+domain: docker
+title: Review - Shared IPC namespace
+description: Synthetic docker excerpt for ipc. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      ipc: "host"
+expected_findings:
+- id: docker-host-ipc
+  severity: high
+  rationale: Shared IPC namespace. Review applicability in the deployment context.
+  remediation: Keep IPC namespaces separate.
+  validation: Check ipc syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,16 @@
+id: postgresql-103
+domain: postgresql
+title: Review - Legacy password storage setting
+description: Synthetic postgresql excerpt for password_encryption. Assess only the supplied configuration.
+config: |
+  password_encryption = 'md5'
+expected_findings:
+- id: postgres-legacy-password
+  severity: medium
+  rationale: Legacy password storage setting. Review applicability in the deployment context.
+  remediation: Plan migration to SCRAM with client compatibility testing.
+  validation: Check password_encryption syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,13 @@
+id: nginx-114
+domain: nginx
+title: Control - Legacy backend protocol
+description: Synthetic nginx excerpt for proxy_ssl_protocols. Assess only the supplied configuration.
+config: |
+  server {
+    proxy_ssl_protocols TLSv1.2 TLSv1.3;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

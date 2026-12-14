@@ -1,0 +1,20 @@
+id: docker-107
+domain: docker
+title: Review - Read-only root not enforced
+description: Synthetic docker excerpt for read_only. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: false
+expected_findings:
+- id: writable-root-filesystem
+  severity: medium
+  rationale: Read-only root not enforced. Review applicability in the deployment context.
+  remediation: Enable read_only and provide dedicated writable mounts.
+  validation: Check read_only syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

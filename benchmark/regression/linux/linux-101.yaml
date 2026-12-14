@@ -1,0 +1,17 @@
+id: linux-101
+domain: linux
+title: Review - SSH root login with passwords enabled
+description: Synthetic linux excerpt for permitrootlogin. Assess only the supplied configuration.
+config: |
+  PermitRootLogin yes
+  PasswordAuthentication yes
+expected_findings:
+- id: root-password-ssh-login
+  severity: high
+  rationale: SSH root login with passwords enabled. Review applicability in the deployment context.
+  remediation: Confirm recovery access, then restrict direct root login.
+  validation: Check permitrootlogin syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,36 @@
+{
+  "domain": "kubernetes",
+  "reference": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+  "rules": [
+    {
+      "id": "pod-host-network",
+      "severity": "high",
+      "field": "hostNetwork",
+      "match": "true",
+      "description": "Pod uses host network",
+      "ru": "Pod использует сеть хоста",
+      "de": "Pod nutzt Host-Netzwerk",
+      "remediation": "Isolate pod networking where possible."
+    },
+    {
+      "id": "pod-host-pid",
+      "severity": "high",
+      "field": "hostPID",
+      "match": "true",
+      "description": "Pod shares host processes",
+      "ru": "Pod видит процессы хоста",
+      "de": "Pod teilt Host-Prozesse",
+      "remediation": "Avoid sharing the host process namespace."
+    },
+    {
+      "id": "pod-host-ipc",
+      "severity": "high",
+      "field": "hostIPC",
+      "match": "true",
+      "description": "Pod shares host IPC",
+      "ru": "Pod использует IPC хоста",
+      "de": "Pod nutzt Host-IPC",
+      "remediation": "Keep pod IPC separate."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+id: nginx-119
+domain: nginx
+title: Review - Session tickets require key rotation
+description: Synthetic nginx excerpt for ssl_session_tickets. Assess only the supplied configuration.
+config: |
+  server {
+    ssl_session_tickets on;
+  }
+expected_findings:
+- id: nginx-session-tickets
+  severity: low
+  rationale: Session tickets require key rotation. Review applicability in the deployment context.
+  remediation: Check key rotation or disable session tickets.
+  validation: Check ssl_session_tickets syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

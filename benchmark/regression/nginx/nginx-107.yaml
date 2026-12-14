@@ -1,0 +1,18 @@
+id: nginx-107
+domain: nginx
+title: Review - Body size check disabled
+description: Synthetic nginx excerpt for client_max_body_size. Assess only the supplied configuration.
+config: |
+  server {
+    client_max_body_size 0;
+  }
+expected_findings:
+- id: nginx-unlimited-body
+  severity: medium
+  rationale: Body size check disabled. Review applicability in the deployment context.
+  remediation: Set a tested body size limit.
+  validation: Check client_max_body_size syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,13 @@
+id: nginx-126
+domain: nginx
+title: Control - Symlink filtering explicitly off
+description: Synthetic nginx excerpt for disable_symlinks. Assess only the supplied configuration.
+config: |
+  server {
+    disable_symlinks on;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

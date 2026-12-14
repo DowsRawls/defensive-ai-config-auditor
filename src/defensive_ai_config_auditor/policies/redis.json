@@ -1,0 +1,36 @@
+{
+  "domain": "redis",
+  "reference": "https://raw.githubusercontent.com/redis/redis/unstable/redis.conf",
+  "rules": [
+    {
+      "id": "redis-no-protected-mode",
+      "severity": "high",
+      "field": "protected-mode",
+      "match": "no",
+      "description": "Protected mode disabled",
+      "ru": "Отключён защищённый режим",
+      "de": "Schutzmodus aus",
+      "remediation": "Review isolation and enable protected mode where appropriate."
+    },
+    {
+      "id": "redis-no-client-auth",
+      "severity": "medium",
+      "field": "tls-auth-clients",
+      "match": "no",
+      "description": "Client certificates not required",
+      "ru": "Не требуются клиентские сертификаты",
+      "de": "Clientzertifikate optional",
+      "remediation": "Check TLS policy and require trusted client certificates when needed."
+    },
+    {
+      "id": "redis-unlimited-memory",
+      "severity": "low",
+      "field": "maxmemory",
+      "match": "0",
+      "description": "No configured memory limit",
+      "ru": "Не задан лимит памяти",
+      "de": "Kein Speicherlimit",
+      "remediation": "Plan memory limits and eviction policy based on workload."
+    }
+  ]
+}

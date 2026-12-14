@@ -1,0 +1,12 @@
+id: permissions-104
+domain: permissions
+title: Control - Group can modify service file
+description: Synthetic permissions excerpt for mode. Assess only the supplied configuration.
+config: |
+  path: /etc/example.conf
+  mode: "0600"
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

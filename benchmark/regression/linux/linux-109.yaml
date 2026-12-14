@@ -1,0 +1,16 @@
+id: linux-109
+domain: linux
+title: Review - Ownership checks disabled
+description: Synthetic linux excerpt for strictmodes. Assess only the supplied configuration.
+config: |
+  strictmodes no
+expected_findings:
+- id: ssh-strict-modes-disabled
+  severity: high
+  rationale: Ownership checks disabled. Review applicability in the deployment context.
+  remediation: Enable StrictModes after verifying account paths.
+  validation: Check strictmodes syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

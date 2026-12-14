@@ -1,0 +1,16 @@
+id: redis-103
+domain: redis
+title: Review - Client certificates not required
+description: Synthetic redis excerpt for tls-auth-clients. Assess only the supplied configuration.
+config: |
+  tls-auth-clients no
+expected_findings:
+- id: redis-no-client-auth
+  severity: medium
+  rationale: Client certificates not required. Review applicability in the deployment context.
+  remediation: Check TLS policy and require trusted client certificates when needed.
+  validation: Check tls-auth-clients syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

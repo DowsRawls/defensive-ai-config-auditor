@@ -1,0 +1,36 @@
+{
+  "domain": "postgresql",
+  "reference": "https://www.postgresql.org/docs/current/runtime-config-connection.html",
+  "rules": [
+    {
+      "id": "postgres-no-tls",
+      "severity": "high",
+      "field": "ssl",
+      "match": "off,false,no,0",
+      "description": "TLS explicitly disabled",
+      "ru": "TLS явно отключён",
+      "de": "TLS deaktiviert",
+      "remediation": "Check connection scope and enable TLS for remote clients."
+    },
+    {
+      "id": "postgres-legacy-password",
+      "severity": "medium",
+      "field": "password_encryption",
+      "match": "md5",
+      "description": "Legacy password storage setting",
+      "ru": "Устаревший формат хранения паролей",
+      "de": "Veraltete Passwortspeicherung",
+      "remediation": "Plan migration to SCRAM with client compatibility testing."
+    },
+    {
+      "id": "postgres-legacy-tls",
+      "severity": "high",
+      "field": "ssl_min_protocol_version",
+      "match": "tlsv1,tlsv1.1",
+      "description": "Legacy minimum TLS version",
+      "ru": "Устаревшая минимальная версия TLS",
+      "de": "Veraltete TLS-Mindestversion",
+      "remediation": "Require a supported modern minimum protocol."
+    }
+  ]
+}

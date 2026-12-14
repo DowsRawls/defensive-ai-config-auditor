@@ -1,0 +1,17 @@
+id: permissions-107
+domain: permissions
+title: Review - Others may execute data file
+description: Synthetic permissions excerpt for mode. Assess only the supplied configuration.
+config: |
+  path: /etc/example.conf
+  mode: "0601"
+expected_findings:
+- id: other-execute-config
+  severity: medium
+  rationale: Others may execute data file. Review applicability in the deployment context.
+  remediation: Remove execution from non-executable configuration.
+  validation: Check mode syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

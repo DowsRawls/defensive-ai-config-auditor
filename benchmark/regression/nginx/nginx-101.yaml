@@ -1,0 +1,18 @@
+id: nginx-101
+domain: nginx
+title: Review - Legacy TLS or SSL protocols
+description: Synthetic nginx excerpt for ssl_protocols. Assess only the supplied configuration.
+config: |
+  server {
+    ssl_protocols TLSv1;
+  }
+expected_findings:
+- id: legacy-tls-protocols
+  severity: high
+  rationale: Legacy TLS or SSL protocols. Review applicability in the deployment context.
+  remediation: Limit protocols to approved versions after client testing.
+  validation: Check ssl_protocols syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

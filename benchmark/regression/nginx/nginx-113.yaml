@@ -1,0 +1,18 @@
+id: nginx-113
+domain: nginx
+title: Review - Legacy backend protocol
+description: Synthetic nginx excerpt for proxy_ssl_protocols. Assess only the supplied configuration.
+config: |
+  server {
+    proxy_ssl_protocols TLSv1;
+  }
+expected_findings:
+- id: nginx-proxy-legacy-tls
+  severity: high
+  rationale: Legacy backend protocol. Review applicability in the deployment context.
+  remediation: Review backend support and remove legacy protocols.
+  validation: Check proxy_ssl_protocols syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

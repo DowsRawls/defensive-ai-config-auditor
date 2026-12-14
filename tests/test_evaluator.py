@@ -13,7 +13,7 @@ ROOT = Path(__file__).parents[1]
 def test_benchmark_is_valid_and_has_expected_size():
     errors = validate_cases(ROOT / "benchmark", ROOT / "schemas/case.schema.json")
     assert errors == []
-    assert len(load_cases(ROOT / "benchmark")) == 12
+    assert len(load_cases(ROOT / "benchmark")) == 156
 
 
 def test_perfect_predictions_score_one():

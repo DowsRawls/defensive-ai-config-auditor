@@ -1,0 +1,13 @@
+id: nginx-110
+domain: nginx
+title: Control - Version disclosure enabled
+description: Synthetic nginx excerpt for server_tokens. Assess only the supplied configuration.
+config: |
+  server {
+    server_tokens off;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

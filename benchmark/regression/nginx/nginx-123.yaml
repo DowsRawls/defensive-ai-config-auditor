@@ -1,0 +1,18 @@
+id: nginx-123
+domain: nginx
+title: Review - Any one access check suffices
+description: Synthetic nginx excerpt for satisfy. Assess only the supplied configuration.
+config: |
+  server {
+    satisfy any;
+  }
+expected_findings:
+- id: nginx-any-access-check
+  severity: medium
+  rationale: Any one access check suffices. Review applicability in the deployment context.
+  remediation: Confirm the intended access policy for combined checks.
+  validation: Check satisfy syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

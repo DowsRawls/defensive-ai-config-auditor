@@ -1,0 +1,21 @@
+id: docker-103
+domain: docker
+title: Review - Writable Docker socket mount
+description: Synthetic docker excerpt for volumes. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+expected_findings:
+- id: writable-docker-socket
+  severity: high
+  rationale: Writable Docker socket mount. Review applicability in the deployment context.
+  remediation: Remove the socket mount or use an authenticated intermediary.
+  validation: Check volumes syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

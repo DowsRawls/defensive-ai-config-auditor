@@ -1,0 +1,36 @@
+{
+  "domain": "dockerfile",
+  "reference": "https://docs.docker.com/reference/dockerfile/",
+  "rules": [
+    {
+      "id": "image-root",
+      "severity": "medium",
+      "field": "USER",
+      "match": "root,0",
+      "description": "Final stage explicitly uses root",
+      "ru": "В финальной стадии задан root",
+      "de": "Letzte Stufe nutzt Root",
+      "remediation": "Set a verified non-root account in the final stage."
+    },
+    {
+      "id": "image-floating-tag",
+      "severity": "medium",
+      "field": "FROM",
+      "match": "@latest",
+      "description": "Floating latest tag",
+      "ru": "Плавающий тег latest",
+      "de": "Veränderliches latest-Tag",
+      "remediation": "Use a reviewed immutable digest for reproducible builds."
+    },
+    {
+      "id": "image-no-healthcheck",
+      "severity": "low",
+      "field": "HEALTHCHECK",
+      "match": "NONE",
+      "description": "Inherited health check disabled",
+      "ru": "Унаследованная проверка состояния отключена",
+      "de": "Geerbte Zustandsprüfung deaktiviert",
+      "remediation": "Provide an equivalent external or container health check."
+    }
+  ]
+}

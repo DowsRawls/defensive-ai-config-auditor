@@ -1,0 +1,18 @@
+id: nginx-111
+domain: nginx
+title: Review - Upstream certificate checks disabled
+description: Synthetic nginx excerpt for proxy_ssl_verify. Assess only the supplied configuration.
+config: |
+  server {
+    proxy_ssl_verify off;
+  }
+expected_findings:
+- id: nginx-proxy-cert-check
+  severity: high
+  rationale: Upstream certificate checks disabled. Review applicability in the deployment context.
+  remediation: Configure trusted CAs and verify the backend certificate.
+  validation: Check proxy_ssl_verify syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

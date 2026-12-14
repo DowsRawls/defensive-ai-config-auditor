@@ -1,0 +1,11 @@
+id: postgresql-102
+domain: postgresql
+title: Control - TLS explicitly disabled
+description: Synthetic postgresql excerpt for ssl. Assess only the supplied configuration.
+config: |
+  ssl = 'on'
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

@@ -1,0 +1,11 @@
+id: linux-114
+domain: linux
+title: Control - Agent forwarding allowed
+description: Synthetic linux excerpt for allowagentforwarding. Assess only the supplied configuration.
+config: |
+  allowagentforwarding no
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

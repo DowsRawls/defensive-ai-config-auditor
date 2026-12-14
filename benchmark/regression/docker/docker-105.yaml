@@ -1,0 +1,20 @@
+id: docker-105
+domain: docker
+title: Review - Root or unspecified identity
+description: Synthetic docker excerpt for user. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "0:0"
+      read_only: true
+expected_findings:
+- id: root-user-default
+  severity: medium
+  rationale: Root or unspecified identity. Review applicability in the deployment context.
+  remediation: Verify the image identity and set a compatible non-root user.
+  validation: Check user syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

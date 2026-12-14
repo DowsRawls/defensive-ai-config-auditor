@@ -5,7 +5,7 @@ type: object
 required: [id, domain, title, description, config, expected_findings, human_review]
 properties:
   id: {type: string, pattern: "^[a-z]+-[0-9]{3}$"}
-  domain: {enum: [docker, nginx, linux]}
+  domain: {enum: [docker, nginx, linux, systemd, permissions, kubernetes, dockerfile, postgresql, redis]}
   title: {type: string}
   description: {type: string}
   config: {type: string}

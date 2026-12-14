@@ -1,0 +1,16 @@
+id: dockerfile-103
+domain: dockerfile
+title: Review - Floating latest tag
+description: Synthetic dockerfile excerpt for FROM. Assess only the supplied configuration.
+config: |
+  FROM example/web:latest
+expected_findings:
+- id: image-floating-tag
+  severity: medium
+  rationale: Floating latest tag. Review applicability in the deployment context.
+  remediation: Use a reviewed immutable digest for reproducible builds.
+  validation: Check FROM syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,16 @@
+id: postgresql-105
+domain: postgresql
+title: Review - Legacy minimum TLS version
+description: Synthetic postgresql excerpt for ssl_min_protocol_version. Assess only the supplied configuration.
+config: |
+  ssl_min_protocol_version = 'tlsv1'
+expected_findings:
+- id: postgres-legacy-tls
+  severity: high
+  rationale: Legacy minimum TLS version. Review applicability in the deployment context.
+  remediation: Require a supported modern minimum protocol.
+  validation: Check ssl_min_protocol_version syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

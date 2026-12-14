@@ -1,0 +1,21 @@
+id: docker-101
+domain: docker
+title: Review - Privileged container
+description: Synthetic docker excerpt for privileged. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      privileged: true
+expected_findings:
+- id: privileged-container
+  severity: high
+  rationale: Privileged container. Review applicability in the deployment context.
+  remediation: Disable privileged mode and grant only required capabilities.
+  validation: Check privileged syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

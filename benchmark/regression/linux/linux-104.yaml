@@ -1,0 +1,11 @@
+id: linux-104
+domain: linux
+title: Control - Empty passwords permitted
+description: Synthetic linux excerpt for permitemptypasswords. Assess only the supplied configuration.
+config: |
+  permitemptypasswords no
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

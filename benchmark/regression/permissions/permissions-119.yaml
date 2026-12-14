@@ -1,0 +1,17 @@
+id: permissions-119
+domain: permissions
+title: Review - Owner has no read bit
+description: Synthetic permissions excerpt for mode. Assess only the supplied configuration.
+config: |
+  path: /etc/example.conf
+  mode: "0200"
+expected_findings:
+- id: owner-cannot-read-config
+  severity: low
+  rationale: Owner has no read bit. Review applicability in the deployment context.
+  remediation: Confirm how the intended reader obtains access.
+  validation: Check mode syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

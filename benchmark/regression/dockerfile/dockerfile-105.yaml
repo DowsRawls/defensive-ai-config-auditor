@@ -1,0 +1,17 @@
+id: dockerfile-105
+domain: dockerfile
+title: Review - Inherited health check disabled
+description: Synthetic dockerfile excerpt for HEALTHCHECK. Assess only the supplied configuration.
+config: |
+  FROM example/base:1
+  HEALTHCHECK NONE
+expected_findings:
+- id: image-no-healthcheck
+  severity: low
+  rationale: Inherited health check disabled. Review applicability in the deployment context.
+  remediation: Provide an equivalent external or container health check.
+  validation: Check HEALTHCHECK syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

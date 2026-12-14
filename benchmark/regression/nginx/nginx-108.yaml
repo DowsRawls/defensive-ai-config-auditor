@@ -1,0 +1,13 @@
+id: nginx-108
+domain: nginx
+title: Control - Body size check disabled
+description: Synthetic nginx excerpt for client_max_body_size. Assess only the supplied configuration.
+config: |
+  server {
+    client_max_body_size 2m;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

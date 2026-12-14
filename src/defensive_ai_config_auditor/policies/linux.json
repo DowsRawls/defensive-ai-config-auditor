@@ -1,0 +1,106 @@
+{
+  "domain": "linux",
+  "reference": "https://man.openbsd.org/sshd_config",
+  "rules": [
+    {
+      "id": "root-password-ssh-login",
+      "severity": "high",
+      "field": "permitrootlogin",
+      "match": "@ssh",
+      "description": "SSH root login with passwords enabled",
+      "ru": "Разрешён вход root по паролю",
+      "de": "SSH-Root-Anmeldung mit Passwort",
+      "remediation": "Confirm recovery access, then restrict direct root login."
+    },
+    {
+      "id": "ssh-empty-passwords",
+      "severity": "high",
+      "field": "permitemptypasswords",
+      "match": "yes",
+      "description": "Empty passwords permitted",
+      "ru": "Разрешены пустые пароли",
+      "de": "Leere Passwörter erlaubt",
+      "remediation": "Disallow empty passwords."
+    },
+    {
+      "id": "ssh-user-environment",
+      "severity": "medium",
+      "field": "permituserenvironment",
+      "match": "yes",
+      "description": "User environment accepted",
+      "ru": "Принимается окружение пользователя",
+      "de": "Benutzerumgebung erlaubt",
+      "remediation": "Restrict imported environment variables."
+    },
+    {
+      "id": "ssh-unrestricted-gateway",
+      "severity": "medium",
+      "field": "gatewayports",
+      "match": "yes",
+      "description": "Forwarded ports exposed on all interfaces",
+      "ru": "Проброс портов на все интерфейсы",
+      "de": "Weiterleitungen auf allen Schnittstellen",
+      "remediation": "Review forwarded listeners and prefer loopback."
+    },
+    {
+      "id": "ssh-strict-modes-disabled",
+      "severity": "high",
+      "field": "strictmodes",
+      "match": "no",
+      "description": "Ownership checks disabled",
+      "ru": "Отключена проверка прав и владельца",
+      "de": "Eigentümerprüfung aus",
+      "remediation": "Enable StrictModes after verifying account paths."
+    },
+    {
+      "id": "ssh-tunnels",
+      "severity": "medium",
+      "field": "permittunnel",
+      "match": "yes,ethernet,point-to-point",
+      "description": "Tunnel devices allowed",
+      "ru": "Разрешены туннельные устройства",
+      "de": "Tunnelgeräte erlaubt",
+      "remediation": "Limit tunnel devices to reviewed accounts."
+    },
+    {
+      "id": "ssh-agent-forwarding",
+      "severity": "medium",
+      "field": "allowagentforwarding",
+      "match": "yes",
+      "description": "Agent forwarding allowed",
+      "ru": "Разрешён проброс агента",
+      "de": "Agent-Weiterleitung erlaubt",
+      "remediation": "Disable agent forwarding when unnecessary."
+    },
+    {
+      "id": "ssh-x11",
+      "severity": "low",
+      "field": "x11forwarding",
+      "match": "yes",
+      "description": "X11 forwarding enabled",
+      "ru": "Включён проброс X11",
+      "de": "X11-Weiterleitung aktiv",
+      "remediation": "Disable X11 forwarding on headless services."
+    },
+    {
+      "id": "ssh-unlimited-grace",
+      "severity": "medium",
+      "field": "logingracetime",
+      "match": "0",
+      "description": "No login time limit",
+      "ru": "Отсутствует лимит времени входа",
+      "de": "Kein Zeitlimit zur Anmeldung",
+      "remediation": "Set a bounded login grace time."
+    },
+    {
+      "id": "ssh-quiet-logging",
+      "severity": "medium",
+      "field": "loglevel",
+      "match": "quiet",
+      "description": "SSH logging suppressed",
+      "ru": "Отключены сообщения SSH",
+      "de": "SSH-Protokollierung aus",
+      "remediation": "Use an operationally appropriate log level."
+    }
+  ]
+}

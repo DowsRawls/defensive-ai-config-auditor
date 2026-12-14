@@ -1,0 +1,19 @@
+id: systemd-107
+domain: systemd
+title: Review - System directories not protected by unit
+description: Synthetic systemd excerpt for ProtectSystem. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  ProtectSystem=no
+expected_findings:
+- id: unit-unprotected-system
+  severity: medium
+  rationale: System directories not protected by unit. Review applicability in the deployment context.
+  remediation: Test ProtectSystem and allow only required writes.
+  validation: Check ProtectSystem syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

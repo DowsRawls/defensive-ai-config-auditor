@@ -1,0 +1,13 @@
+id: nginx-116
+domain: nginx
+title: Control - TLS early data accepted
+description: Synthetic nginx excerpt for ssl_early_data. Assess only the supplied configuration.
+config: |
+  server {
+    ssl_early_data off;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

@@ -1,0 +1,18 @@
+id: nginx-129
+domain: nginx
+title: Review - Missing files excluded from error log
+description: Synthetic nginx excerpt for log_not_found. Assess only the supplied configuration.
+config: |
+  server {
+    log_not_found off;
+  }
+expected_findings:
+- id: nginx-missing-file-logging
+  severity: low
+  rationale: Missing files excluded from error log. Review applicability in the deployment context.
+  remediation: Confirm observability requirements before disabling logging.
+  validation: Check log_not_found syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

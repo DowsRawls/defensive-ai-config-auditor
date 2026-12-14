@@ -1,0 +1,16 @@
+id: linux-113
+domain: linux
+title: Review - Agent forwarding allowed
+description: Synthetic linux excerpt for allowagentforwarding. Assess only the supplied configuration.
+config: |
+  allowagentforwarding yes
+expected_findings:
+- id: ssh-agent-forwarding
+  severity: medium
+  rationale: Agent forwarding allowed. Review applicability in the deployment context.
+  remediation: Disable agent forwarding when unnecessary.
+  validation: Check allowagentforwarding syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

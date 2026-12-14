@@ -1,0 +1,12 @@
+id: linux-102
+domain: linux
+title: Control - SSH root login with passwords enabled
+description: Synthetic linux excerpt for permitrootlogin. Assess only the supplied configuration.
+config: |
+  PermitRootLogin no
+  PasswordAuthentication yes
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

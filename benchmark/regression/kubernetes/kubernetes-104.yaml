@@ -1,0 +1,16 @@
+id: kubernetes-104
+domain: kubernetes
+title: Control - Pod shares host processes
+description: Synthetic kubernetes excerpt for hostPID. Assess only the supplied configuration.
+config: |
+  apiVersion: v1
+  kind: Pod
+  metadata: {name: demo}
+  spec:
+    hostPID: false
+    containers: [{name: app, image: "example/app:1"}]
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

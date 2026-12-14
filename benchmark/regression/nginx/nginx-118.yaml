@@ -1,0 +1,13 @@
+id: nginx-118
+domain: nginx
+title: Control - Client CA verification delegated
+description: Synthetic nginx excerpt for ssl_verify_client. Assess only the supplied configuration.
+config: |
+  server {
+    ssl_verify_client on;
+  }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

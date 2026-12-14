@@ -1,0 +1,18 @@
+id: systemd-101
+domain: systemd
+title: Review - System service uses root or default identity
+description: Synthetic systemd excerpt for User. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=root
+expected_findings:
+- id: service-root-without-justification
+  severity: high
+  rationale: System service uses root or default identity. Review applicability in the deployment context.
+  remediation: Check the system unit context and assign a dedicated identity where possible.
+  validation: Check User syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

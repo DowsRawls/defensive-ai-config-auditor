@@ -1,0 +1,14 @@
+id: systemd-120
+domain: systemd
+title: Control - Set-ID creation restriction off
+description: Synthetic systemd excerpt for RestrictSUIDSGID. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  RestrictSUIDSGID=yes
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

@@ -1,0 +1,14 @@
+id: systemd-112
+domain: systemd
+title: Control - Device isolation disabled
+description: Synthetic systemd excerpt for PrivateDevices. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  PrivateDevices=yes
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

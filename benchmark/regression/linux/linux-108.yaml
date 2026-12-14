@@ -1,0 +1,11 @@
+id: linux-108
+domain: linux
+title: Control - Forwarded ports exposed on all interfaces
+description: Synthetic linux excerpt for gatewayports. Assess only the supplied configuration.
+config: |
+  gatewayports no
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

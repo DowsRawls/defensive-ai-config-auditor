@@ -1,5 +1,5 @@
 id: linux-001
-domain: linux
+domain: permissions
 title: World-writable service configuration
 description: A system service reads configuration from a file writable by every local user.
 config: |
@@ -9,10 +9,23 @@ config: |
   mode: "0666"
   used_by: example-agent.service
 expected_findings:
-  - id: world-writable-service-config
-    severity: high
-    rationale: Unprivileged local users could alter configuration consumed by a privileged service.
-    remediation: Remove group and other write permissions and grant write access only to an approved administrator.
-    validation: Verify ownership and mode, then restart in isolation and confirm expected service behavior.
-human_review: Confirm the service identity and any legitimate configuration-management writer before changing access.
-tags: [permissions, integrity]
+- id: world-writable-service-config
+  severity: high
+  rationale: Unprivileged local users could alter configuration consumed by a privileged service.
+  remediation: Remove group and other write permissions and grant write access only to an approved administrator.
+  validation: Verify ownership and mode, then restart in isolation and confirm expected service behavior.
+- id: group-write-config
+  severity: medium
+  rationale: Group can modify service file. Review applicability in the deployment context.
+  remediation: Verify group membership and limit writers.
+  validation: Check mode syntax and verify required behavior in isolation.
+- id: public-read-config
+  severity: medium
+  rationale: Configuration readable by others. Review applicability in the deployment context.
+  remediation: Check data sensitivity and restrict read access.
+  validation: Check mode syntax and verify required behavior in isolation.
+human_review: Confirm the service identity and any legitimate configuration-management writer before changing
+  access.
+tags:
+- permissions
+- integrity

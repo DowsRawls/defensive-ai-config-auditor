@@ -1,0 +1,21 @@
+id: docker-117
+domain: docker
+title: Review - Host user namespace
+description: Synthetic docker excerpt for userns_mode. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      userns_mode: "host"
+expected_findings:
+- id: docker-host-userns
+  severity: medium
+  rationale: Host user namespace. Review applicability in the deployment context.
+  remediation: Review user mapping and avoid host namespace overrides.
+  validation: Check userns_mode syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

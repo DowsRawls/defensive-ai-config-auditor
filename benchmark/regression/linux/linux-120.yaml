@@ -1,0 +1,11 @@
+id: linux-120
+domain: linux
+title: Control - SSH logging suppressed
+description: Synthetic linux excerpt for loglevel. Assess only the supplied configuration.
+config: |
+  loglevel info
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

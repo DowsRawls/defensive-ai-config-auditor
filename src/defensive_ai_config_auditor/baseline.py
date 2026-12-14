@@ -31,6 +31,7 @@ def _validate_report(report: object) -> dict[str, Any]:
             raise BaselineError("single-file baseline must have a non-empty file")
         report_items = [report]
     else:
+        assert isinstance(nested_reports, list)
         report_items = nested_reports
     if any(
         not isinstance(item, dict)
@@ -120,8 +121,8 @@ def apply_baseline(
             new_count += 1
 
     failed = {item["file"].replace("\\", "/") for item in report.get("errors", [])}
-    resolved = []
-    unknown = []
+    resolved: list[dict[str, str]] = []
+    unknown: list[dict[str, str]] = []
     for domain, filename, finding_id, target in sorted(baseline_keys - current_keys):
         item = {"domain": domain, "file": filename, "finding_id": finding_id}
         if target:

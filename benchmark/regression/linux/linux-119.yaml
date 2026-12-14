@@ -1,0 +1,16 @@
+id: linux-119
+domain: linux
+title: Review - SSH logging suppressed
+description: Synthetic linux excerpt for loglevel. Assess only the supplied configuration.
+config: |
+  loglevel quiet
+expected_findings:
+- id: ssh-quiet-logging
+  severity: medium
+  rationale: SSH logging suppressed. Review applicability in the deployment context.
+  remediation: Use an operationally appropriate log level.
+  validation: Check loglevel syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

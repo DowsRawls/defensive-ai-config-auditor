@@ -1,0 +1,11 @@
+id: linux-116
+domain: linux
+title: Control - X11 forwarding enabled
+description: Synthetic linux excerpt for x11forwarding. Assess only the supplied configuration.
+config: |
+  x11forwarding no
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

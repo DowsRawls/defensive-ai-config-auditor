@@ -1,0 +1,18 @@
+id: nginx-117
+domain: nginx
+title: Review - Client CA verification delegated
+description: Synthetic nginx excerpt for ssl_verify_client. Assess only the supplied configuration.
+config: |
+  server {
+    ssl_verify_client optional_no_ca;
+  }
+expected_findings:
+- id: nginx-optional-no-ca
+  severity: high
+  rationale: Client CA verification delegated. Review applicability in the deployment context.
+  remediation: Confirm a separate verifier or require CA validation.
+  validation: Check ssl_verify_client syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

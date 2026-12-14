@@ -1,0 +1,16 @@
+id: docker-130
+domain: docker
+title: Control - Shared host cgroup namespace
+description: Synthetic docker excerpt for cgroup. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      cgroup: "private"
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

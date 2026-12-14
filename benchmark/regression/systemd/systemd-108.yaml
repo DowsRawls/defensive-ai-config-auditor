@@ -1,0 +1,14 @@
+id: systemd-108
+domain: systemd
+title: Control - System directories not protected by unit
+description: Synthetic systemd excerpt for ProtectSystem. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  ProtectSystem=strict
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

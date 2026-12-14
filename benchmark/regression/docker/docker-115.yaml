@@ -1,0 +1,21 @@
+id: docker-115
+domain: docker
+title: Review - Shared host identifiers
+description: Synthetic docker excerpt for uts. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      uts: "host"
+expected_findings:
+- id: docker-host-uts
+  severity: medium
+  rationale: Shared host identifiers. Review applicability in the deployment context.
+  remediation: Remove host UTS sharing.
+  validation: Check uts syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

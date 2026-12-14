@@ -1,0 +1,11 @@
+id: redis-104
+domain: redis
+title: Control - Client certificates not required
+description: Synthetic redis excerpt for tls-auth-clients. Assess only the supplied configuration.
+config: |
+  tls-auth-clients yes
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

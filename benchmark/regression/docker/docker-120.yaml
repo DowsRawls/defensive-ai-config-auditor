@@ -1,0 +1,16 @@
+id: docker-120
+domain: docker
+title: Control - All capabilities granted
+description: Synthetic docker excerpt for cap_add. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      cap_add: []
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

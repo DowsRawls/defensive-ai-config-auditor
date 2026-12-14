@@ -1,0 +1,11 @@
+id: postgresql-106
+domain: postgresql
+title: Control - Legacy minimum TLS version
+description: Synthetic postgresql excerpt for ssl_min_protocol_version. Assess only the supplied configuration.
+config: |
+  ssl_min_protocol_version = 'TLSv1.2'
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

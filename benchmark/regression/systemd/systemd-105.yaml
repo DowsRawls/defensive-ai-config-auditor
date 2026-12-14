@@ -1,0 +1,19 @@
+id: systemd-105
+domain: systemd
+title: Review - Shared temporary directory
+description: Synthetic systemd excerpt for PrivateTmp. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  PrivateTmp=no
+expected_findings:
+- id: unit-shared-tmp
+  severity: medium
+  rationale: Shared temporary directory. Review applicability in the deployment context.
+  remediation: Use private temporary paths unless sharing is required.
+  validation: Check PrivateTmp syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,106 @@
+{
+  "domain": "permissions",
+  "reference": "https://man7.org/linux/man-pages/man1/chmod.1.html",
+  "rules": [
+    {
+      "id": "world-writable-service-config",
+      "severity": "high",
+      "field": "mode",
+      "match": "@002",
+      "description": "Others can write service configuration",
+      "ru": "Запись в конфигурацию разрешена всем",
+      "de": "Konfiguration für alle schreibbar",
+      "remediation": "Restrict writes to approved configuration owners."
+    },
+    {
+      "id": "group-write-config",
+      "severity": "medium",
+      "field": "mode",
+      "match": "@020",
+      "description": "Group can modify service file",
+      "ru": "Группа может менять файл",
+      "de": "Gruppe hat Schreibrechte",
+      "remediation": "Verify group membership and limit writers."
+    },
+    {
+      "id": "public-read-config",
+      "severity": "medium",
+      "field": "mode",
+      "match": "@004",
+      "description": "Configuration readable by others",
+      "ru": "Чтение файла доступно всем",
+      "de": "Konfiguration für alle lesbar",
+      "remediation": "Check data sensitivity and restrict read access."
+    },
+    {
+      "id": "other-execute-config",
+      "severity": "medium",
+      "field": "mode",
+      "match": "@001",
+      "description": "Others may execute data file",
+      "ru": "Все могут исполнять файл данных",
+      "de": "Datei für alle ausführbar",
+      "remediation": "Remove execution from non-executable configuration."
+    },
+    {
+      "id": "group-execute-config",
+      "severity": "low",
+      "field": "mode",
+      "match": "@010",
+      "description": "Group execution on data file",
+      "ru": "Исполнение файла группой",
+      "de": "Gruppenausführung der Datei",
+      "remediation": "Review execution rights on configuration files."
+    },
+    {
+      "id": "owner-execute-config",
+      "severity": "low",
+      "field": "mode",
+      "match": "@100",
+      "description": "Owner execution on data file",
+      "ru": "Исполнение файла владельцем",
+      "de": "Ausführbare Datei für Eigentümer",
+      "remediation": "Remove unnecessary execution for data files."
+    },
+    {
+      "id": "setuid-config",
+      "severity": "high",
+      "field": "mode",
+      "match": "@4000",
+      "description": "Set-user-ID bit on configuration",
+      "ru": "Бит setuid на конфигурации",
+      "de": "Setuid-Bit auf Konfiguration",
+      "remediation": "Review and clear unnecessary set-user-ID bits."
+    },
+    {
+      "id": "setgid-config",
+      "severity": "medium",
+      "field": "mode",
+      "match": "@2000",
+      "description": "Set-group-ID bit on configuration",
+      "ru": "Бит setgid на конфигурации",
+      "de": "Setgid-Bit auf Konfiguration",
+      "remediation": "Review and clear unnecessary set-group-ID bits."
+    },
+    {
+      "id": "sticky-config",
+      "severity": "low",
+      "field": "mode",
+      "match": "@1000",
+      "description": "Sticky bit on regular configuration",
+      "ru": "Sticky-бит на обычном файле",
+      "de": "Sticky-Bit auf regulärer Datei",
+      "remediation": "Check whether a directory policy was applied to a file."
+    },
+    {
+      "id": "owner-cannot-read-config",
+      "severity": "low",
+      "field": "mode",
+      "match": "@no400",
+      "description": "Owner has no read bit",
+      "ru": "У владельца нет бита чтения",
+      "de": "Lesebit des Eigentümers fehlt",
+      "remediation": "Confirm how the intended reader obtains access."
+    }
+  ]
+}

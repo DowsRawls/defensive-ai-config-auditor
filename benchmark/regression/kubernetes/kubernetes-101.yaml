@@ -1,0 +1,21 @@
+id: kubernetes-101
+domain: kubernetes
+title: Review - Pod uses host network
+description: Synthetic kubernetes excerpt for hostNetwork. Assess only the supplied configuration.
+config: |
+  apiVersion: v1
+  kind: Pod
+  metadata: {name: demo}
+  spec:
+    hostNetwork: true
+    containers: [{name: app, image: "example/app:1"}]
+expected_findings:
+- id: pod-host-network
+  severity: high
+  rationale: Pod uses host network. Review applicability in the deployment context.
+  remediation: Isolate pod networking where possible.
+  validation: Check hostNetwork syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,21 @@
+id: docker-119
+domain: docker
+title: Review - All capabilities granted
+description: Synthetic docker excerpt for cap_add. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      cap_add: ["ALL"]
+expected_findings:
+- id: docker-all-capabilities
+  severity: high
+  rationale: All capabilities granted. Review applicability in the deployment context.
+  remediation: List only capabilities the service needs.
+  validation: Check cap_add syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,21 @@
+id: kubernetes-105
+domain: kubernetes
+title: Review - Pod shares host IPC
+description: Synthetic kubernetes excerpt for hostIPC. Assess only the supplied configuration.
+config: |
+  apiVersion: v1
+  kind: Pod
+  metadata: {name: demo}
+  spec:
+    hostIPC: true
+    containers: [{name: app, image: "example/app:1"}]
+expected_findings:
+- id: pod-host-ipc
+  severity: high
+  rationale: Pod shares host IPC. Review applicability in the deployment context.
+  remediation: Keep pod IPC separate.
+  validation: Check hostIPC syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

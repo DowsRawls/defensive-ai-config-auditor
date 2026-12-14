@@ -1,0 +1,18 @@
+id: nginx-125
+domain: nginx
+title: Review - Symlink filtering explicitly off
+description: Synthetic nginx excerpt for disable_symlinks. Assess only the supplied configuration.
+config: |
+  server {
+    disable_symlinks off;
+  }
+expected_findings:
+- id: nginx-no-symlink-policy
+  severity: low
+  rationale: Symlink filtering explicitly off. Review applicability in the deployment context.
+  remediation: Review symlink policy on shared content directories.
+  validation: Check disable_symlinks syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,19 @@
+id: systemd-103
+domain: systemd
+title: Review - Privilege restriction explicitly disabled
+description: Synthetic systemd excerpt for NoNewPrivileges. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  NoNewPrivileges=no
+expected_findings:
+- id: unit-new-privileges
+  severity: high
+  rationale: Privilege restriction explicitly disabled. Review applicability in the deployment context.
+  remediation: Test the service with NoNewPrivileges enabled.
+  validation: Check NoNewPrivileges syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,16 @@
+id: docker-110
+domain: docker
+title: Control - Shared host network
+description: Synthetic docker excerpt for network_mode. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      network_mode: "bridge"
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

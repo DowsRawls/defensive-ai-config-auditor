@@ -1,0 +1,165 @@
+{
+  "domain": "nginx",
+  "reference": "https://nginx.org/en/docs/http/ngx_http_core_module.html",
+  "rules": [
+    {
+      "id": "legacy-tls-protocols",
+      "severity": "high",
+      "field": "ssl_protocols",
+      "match": "TLSv1,TLSv1.1,SSLv2,SSLv3",
+      "description": "Legacy TLS or SSL protocols",
+      "ru": "Устаревший TLS или SSL",
+      "de": "Veraltetes TLS oder SSL",
+      "remediation": "Limit protocols to approved versions after client testing.",
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+    },
+    {
+      "id": "directory-listing-enabled",
+      "severity": "medium",
+      "field": "autoindex",
+      "match": "on",
+      "description": "Directory listing enabled",
+      "ru": "Включён просмотр каталогов",
+      "de": "Verzeichnisliste aktiviert",
+      "remediation": "Disable autoindex unless intentionally publishing a listing.",
+      "reference": "https://nginx.org/en/docs/http/ngx_http_autoindex_module.html"
+    },
+    {
+      "id": "request-body-limit-not-explicit",
+      "severity": "medium",
+      "field": "client_max_body_size",
+      "match": "@upload",
+      "description": "No explicit upload limit in this excerpt",
+      "ru": "Нет явного лимита загрузки в этом фрагменте",
+      "de": "Kein explizites Upload-Limit im Ausschnitt",
+      "remediation": "Check inherited limits and set a size appropriate to uploads."
+    },
+    {
+      "id": "nginx-unlimited-body",
+      "severity": "medium",
+      "field": "client_max_body_size",
+      "match": "0",
+      "description": "Body size check disabled",
+      "ru": "Отключено ограничение тела запроса",
+      "de": "Größenprüfung deaktiviert",
+      "remediation": "Set a tested body size limit."
+    },
+    {
+      "id": "nginx-server-version",
+      "severity": "low",
+      "field": "server_tokens",
+      "match": "on",
+      "description": "Version disclosure enabled",
+      "ru": "Включён показ версии",
+      "de": "Versionsanzeige aktiviert",
+      "remediation": "Consider disabling version disclosure."
+    },
+    {
+      "id": "nginx-proxy-cert-check",
+      "severity": "high",
+      "field": "proxy_ssl_verify",
+      "match": "off",
+      "description": "Upstream certificate checks disabled",
+      "ru": "Отключена проверка сертификата upstream",
+      "de": "Zertifikatsprüfung zum Backend aus",
+      "remediation": "Configure trusted CAs and verify the backend certificate.",
+      "reference": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+    },
+    {
+      "id": "nginx-proxy-legacy-tls",
+      "severity": "high",
+      "field": "proxy_ssl_protocols",
+      "match": "TLSv1,TLSv1.1,SSLv3",
+      "description": "Legacy backend protocol",
+      "ru": "Устаревший протокол upstream",
+      "de": "Veraltetes Backend-Protokoll",
+      "remediation": "Review backend support and remove legacy protocols.",
+      "reference": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+    },
+    {
+      "id": "nginx-early-data",
+      "severity": "medium",
+      "field": "ssl_early_data",
+      "match": "on",
+      "description": "TLS early data accepted",
+      "ru": "Разрешены ранние данные TLS",
+      "de": "TLS-Frühdaten akzeptiert",
+      "remediation": "Review replay handling before accepting early data.",
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+    },
+    {
+      "id": "nginx-optional-no-ca",
+      "severity": "high",
+      "field": "ssl_verify_client",
+      "match": "optional_no_ca",
+      "description": "Client CA verification delegated",
+      "ru": "Проверка центра сертификации вынесена за пределы Nginx",
+      "de": "Client-CA-Prüfung delegiert",
+      "remediation": "Confirm a separate verifier or require CA validation.",
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+    },
+    {
+      "id": "nginx-session-tickets",
+      "severity": "low",
+      "field": "ssl_session_tickets",
+      "match": "on",
+      "description": "Session tickets require key rotation",
+      "ru": "Билетам сессии нужна ротация ключей",
+      "de": "Sitzungstickets benötigen Schlüsselwechsel",
+      "remediation": "Check key rotation or disable session tickets.",
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+    },
+    {
+      "id": "nginx-stapling-verify",
+      "severity": "medium",
+      "field": "ssl_stapling_verify",
+      "match": "off",
+      "description": "OCSP response verification explicitly off",
+      "ru": "Отключена проверка ответа OCSP",
+      "de": "OCSP-Prüfung deaktiviert",
+      "remediation": "When stapling is used, configure trust and verify responses.",
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+    },
+    {
+      "id": "nginx-any-access-check",
+      "severity": "medium",
+      "field": "satisfy",
+      "match": "any",
+      "description": "Any one access check suffices",
+      "ru": "Достаточно одной проверки доступа",
+      "de": "Eine Zugangsprüfung genügt",
+      "remediation": "Confirm the intended access policy for combined checks."
+    },
+    {
+      "id": "nginx-no-symlink-policy",
+      "severity": "low",
+      "field": "disable_symlinks",
+      "match": "off",
+      "description": "Symlink filtering explicitly off",
+      "ru": "Проверка символических ссылок отключена",
+      "de": "Symlink-Filter aus",
+      "remediation": "Review symlink policy on shared content directories."
+    },
+    {
+      "id": "nginx-proxy-method-retries",
+      "severity": "medium",
+      "field": "proxy_next_upstream",
+      "match": "non_idempotent",
+      "description": "Non-idempotent upstream retry",
+      "ru": "Повторы неидемпотентных запросов",
+      "de": "Wiederholung nicht idempotenter Anfragen",
+      "remediation": "Confirm duplicate operations are handled before retrying.",
+      "reference": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+    },
+    {
+      "id": "nginx-missing-file-logging",
+      "severity": "low",
+      "field": "log_not_found",
+      "match": "off",
+      "description": "Missing files excluded from error log",
+      "ru": "Пропуски файлов исключены из журнала",
+      "de": "Fehlende Dateien nicht protokolliert",
+      "remediation": "Confirm observability requirements before disabling logging."
+    }
+  ]
+}

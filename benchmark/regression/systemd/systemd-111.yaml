@@ -1,0 +1,19 @@
+id: systemd-111
+domain: systemd
+title: Review - Device isolation disabled
+description: Synthetic systemd excerpt for PrivateDevices. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  PrivateDevices=no
+expected_findings:
+- id: unit-devices
+  severity: medium
+  rationale: Device isolation disabled. Review applicability in the deployment context.
+  remediation: Test an isolated device namespace.
+  validation: Check PrivateDevices syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

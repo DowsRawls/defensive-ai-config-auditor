@@ -1,0 +1,16 @@
+id: kubernetes-102
+domain: kubernetes
+title: Control - Pod uses host network
+description: Synthetic kubernetes excerpt for hostNetwork. Assess only the supplied configuration.
+config: |
+  apiVersion: v1
+  kind: Pod
+  metadata: {name: demo}
+  spec:
+    hostNetwork: false
+    containers: [{name: app, image: "example/app:1"}]
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

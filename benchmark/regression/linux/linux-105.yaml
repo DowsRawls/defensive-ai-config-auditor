@@ -1,0 +1,16 @@
+id: linux-105
+domain: linux
+title: Review - User environment accepted
+description: Synthetic linux excerpt for permituserenvironment. Assess only the supplied configuration.
+config: |
+  permituserenvironment yes
+expected_findings:
+- id: ssh-user-environment
+  severity: medium
+  rationale: User environment accepted. Review applicability in the deployment context.
+  remediation: Restrict imported environment variables.
+  validation: Check permituserenvironment syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

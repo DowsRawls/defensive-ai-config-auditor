@@ -1,0 +1,13 @@
+id: systemd-102
+domain: systemd
+title: Control - System service uses root or default identity
+description: Synthetic systemd excerpt for User. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

@@ -1,0 +1,19 @@
+id: systemd-119
+domain: systemd
+title: Review - Set-ID creation restriction off
+description: Synthetic systemd excerpt for RestrictSUIDSGID. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  RestrictSUIDSGID=no
+expected_findings:
+- id: unit-suid
+  severity: medium
+  rationale: Set-ID creation restriction off. Review applicability in the deployment context.
+  remediation: Restrict creation of set-ID files after testing.
+  validation: Check RestrictSUIDSGID syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

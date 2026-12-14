@@ -1,0 +1,21 @@
+id: docker-109
+domain: docker
+title: Review - Shared host network
+description: Synthetic docker excerpt for network_mode. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      network_mode: "host"
+expected_findings:
+- id: docker-host-network
+  severity: high
+  rationale: Shared host network. Review applicability in the deployment context.
+  remediation: Use an isolated application network.
+  validation: Check network_mode syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

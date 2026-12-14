@@ -137,7 +137,7 @@ def test_explicit_rule_selection_filters_and_records_scope(tmp_path):
     result = analyze_file(config, "nginx", ["directory-listing-enabled"])
 
     assert result["enabled_rules"] == ["directory-listing-enabled"]
-    assert result["ruleset_version"] == 1
+    assert result["ruleset_version"] == 2
     assert [finding["id"] for finding in result["findings"]] == [
         "directory-listing-enabled"
     ]

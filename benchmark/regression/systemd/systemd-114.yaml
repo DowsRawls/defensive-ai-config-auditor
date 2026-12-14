@@ -1,0 +1,14 @@
+id: systemd-114
+domain: systemd
+title: Control - Kernel tunable protection off
+description: Synthetic systemd excerpt for ProtectKernelTunables. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  ProtectKernelTunables=yes
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

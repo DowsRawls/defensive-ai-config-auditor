@@ -1,0 +1,21 @@
+id: docker-127
+domain: docker
+title: Review - Unlimited process count
+description: Synthetic docker excerpt for pids_limit. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      pids_limit: -1
+expected_findings:
+- id: docker-unlimited-pids
+  severity: medium
+  rationale: Unlimited process count. Review applicability in the deployment context.
+  remediation: Set a process budget based on peak workload.
+  validation: Check pids_limit syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

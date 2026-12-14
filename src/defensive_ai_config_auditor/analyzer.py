@@ -1,74 +1,13 @@
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from typing import Any, Sequence
 
-import yaml
-from yaml.nodes import MappingNode, Node, SequenceNode
-
-from .nginx import parse_blocks
-from .rules import RULESET_VERSION, get_rule, rules_for_domain
+from .engine import AnalysisError as AnalysisError, findings as match_findings, parse
+from .rules import RULESET_VERSION, DOMAINS as DOMAINS, rules_for_domain
 
 MAX_CONFIG_BYTES = 1_000_000
 MAX_SCAN_FILES = 1_000
-DOMAINS = ("docker", "nginx", "linux")
-
-
-class AnalysisError(ValueError):
-    """Raised when an input cannot be safely analyzed."""
-
-
-def _finding(
-    finding_id: str,
-    evidence: str,
-    lines: list[int],
-    target: str = "",
-) -> dict[str, Any]:
-    rule = get_rule(finding_id)
-    finding: dict[str, Any] = {
-        "id": finding_id,
-        "severity": rule["severity"],
-        "evidence": evidence,
-        "remediation": rule["remediation"],
-    }
-    if target:
-        finding["target"] = target
-    finding["lines"] = sorted(set(lines))
-    return finding
-
-
-def _mapping_entries(node: Node | None) -> dict[str, tuple[Node, Node]]:
-    if not isinstance(node, MappingNode):
-        return {}
-    return {str(key.value): (key, value) for key, value in node.value}
-
-
-def _docker_source_lines(text: str) -> tuple[dict[str, dict[str, int]], dict[str, list[int]]]:
-    """Collect source marks without constructing unsafe YAML objects."""
-    document_node = yaml.compose(text, Loader=yaml.SafeLoader)
-    services_entry = _mapping_entries(document_node).get("services")
-    if services_entry is None or not isinstance(services_entry[1], MappingNode):
-        return {}, {}
-
-    service_lines: dict[str, dict[str, int]] = {}
-    volume_lines: dict[str, list[int]] = {}
-    for service_key, service_node in services_entry[1].value:
-        name = str(service_key.value)
-        properties = _mapping_entries(service_node)
-        service_lines[name] = {"service": service_key.start_mark.line + 1}
-        for property_name in ("privileged", "user", "read_only"):
-            entry = properties.get(property_name)
-            if entry is not None:
-                service_lines[name][property_name] = entry[0].start_mark.line + 1
-        volumes_entry = properties.get("volumes")
-        if volumes_entry is not None and isinstance(volumes_entry[1], SequenceNode):
-            volume_lines[name] = [item.start_mark.line + 1 for item in volumes_entry[1].value]
-    return service_lines, volume_lines
-
-
-def _match_line(text: str, match: re.Match[str]) -> int:
-    return text.count("\n", 0, match.start()) + 1
 
 
 def _read_config(path: Path) -> str:
@@ -80,83 +19,6 @@ def _read_config(path: Path) -> str:
         raise
     except (OSError, UnicodeError) as exc:
         raise AnalysisError(f"could not read configuration: {exc}") from exc
-
-
-def _analyze_docker(text: str) -> list[dict[str, Any]]:
-    try:
-        document = yaml.safe_load(text)
-        service_lines, volume_lines = _docker_source_lines(text)
-    except (yaml.YAMLError, RecursionError, ValueError, OverflowError) as exc:
-        mark = getattr(exc, "problem_mark", None)
-        where = f" at line {mark.line + 1}, column {mark.column + 1}" if mark else ""
-        raise AnalysisError(f"invalid Docker Compose YAML{where}") from None
-    if not isinstance(document, dict) or not isinstance(document.get("services"), dict):
-        raise AnalysisError("Docker Compose input must contain a services mapping")
-
-    findings: list[dict[str, Any]] = []
-    for name, service in document["services"].items():
-        if not isinstance(service, dict) or not re.fullmatch(r"[a-zA-Z0-9._-]+", str(name)):
-            raise AnalysisError("expected a Compose service mapping with a valid name")
-        target = str(name)
-        marks = service_lines.get(target, {})
-        start = marks.get("service", 1)
-        if service.get("privileged") is True:
-            findings.append(_finding("privileged-container", "privileged: true", [marks.get("privileged", start)], target))
-        user = str(service.get("user") or "").split(":", 1)[0]
-        if user in {"", "0", "root"}:
-            findings.append(_finding("root-user-default", "root or no explicit user", [marks.get("user", start)], target))
-        if service.get("read_only") is not True:
-            findings.append(_finding("writable-root-filesystem", "read_only is not true", [marks.get("read_only", start)], target))
-        socket_lines = []
-        volumes = service.get("volumes", [])
-        if isinstance(volumes, list):
-            locations = volume_lines.get(target, [])
-            for idx, volume in enumerate(volumes):
-                if isinstance(volume, str):
-                    fields = volume.split(":")
-                    writable = fields[0] == "/var/run/docker.sock" and "ro" not in fields[-1].split(",")
-                else:
-                    writable = isinstance(volume, dict) and volume.get("source") == "/var/run/docker.sock" and volume.get("read_only") is not True
-                if writable:
-                    socket_lines.append(locations[idx] if idx < len(locations) else start)
-        if socket_lines:
-            findings.append(_finding("writable-docker-socket", "writable Docker socket", socket_lines, target))
-    return findings
-
-
-def _active_lines(text: str) -> str:
-    return "\n".join(line.split("#", 1)[0] for line in text.splitlines())
-
-
-def _analyze_nginx(text: str) -> list[dict[str, Any]]:
-    try:
-        blocks = parse_blocks(text)
-    except ValueError as exc:
-        raise AnalysisError(str(exc)) from None
-    findings = []
-    for block in blocks:
-        legacy = [line for key, args, line in block.directives
-                  if key == "ssl_protocols" and {"TLSv1", "TLSv1.1"}.intersection(args)]
-        listing = [line for key, args, line in block.directives if key == "autoindex" and args == ["on"]]
-        if legacy:
-            findings.append(_finding("legacy-tls-protocols", "ssl_protocols includes legacy TLS", legacy, block.target))
-        if listing:
-            findings.append(_finding("directory-listing-enabled", "active directive: autoindex on;", listing, block.target))
-    return findings
-
-
-def _analyze_linux(text: str) -> list[dict[str, Any]]:
-    active = _active_lines(text)
-    findings: list[dict[str, Any]] = []
-    root_login = re.search(r"(?im)^[ \t]*PermitRootLogin[ \t]+yes[ \t]*$", active)
-    password_login = re.search(r"(?im)^[ \t]*PasswordAuthentication[ \t]+yes[ \t]*$", active)
-    if root_login and password_login:
-        findings.append(_finding(
-            "root-password-ssh-login",
-            "PermitRootLogin yes and PasswordAuthentication yes are both active",
-            [_match_line(active, root_login), _match_line(active, password_login)],
-        ))
-    return findings
 
 
 def _resolve_rules(domain: str, selected_rules: Sequence[str] | None) -> tuple[str, ...]:
@@ -201,14 +63,8 @@ def analyze_text(
     if domain not in DOMAINS:
         raise AnalysisError(f"unsupported domain: {domain}")
     enabled_rules = _resolve_rules(domain, selected_rules)
-    analyzers = {
-        "docker": _analyze_docker,
-        "nginx": _analyze_nginx,
-        "linux": _analyze_linux,
-    }
-    findings = [
-        finding for finding in analyzers[domain](text) if finding["id"] in enabled_rules
-    ]
+    findings = list(match_findings(parse(text, domain), enabled_rules))
+    findings.sort(key=lambda f: ({"high": 0, "medium": 1, "low": 2}[f["severity"]], f["lines"][0], f["id"]))
     return {
         "file": filename,
         "domain": domain,

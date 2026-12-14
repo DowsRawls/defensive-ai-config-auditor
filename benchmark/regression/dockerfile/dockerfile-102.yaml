@@ -1,0 +1,12 @@
+id: dockerfile-102
+domain: dockerfile
+title: Control - Final stage explicitly uses root
+description: Synthetic dockerfile excerpt for USER. Assess only the supplied configuration.
+config: |
+  FROM example/base:1
+  USER 1000
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

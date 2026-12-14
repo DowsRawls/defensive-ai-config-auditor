@@ -1,0 +1,16 @@
+id: docker-126
+domain: docker
+title: Control - AppArmor profile disabled
+description: Synthetic docker excerpt for security_opt. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      security_opt: []
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

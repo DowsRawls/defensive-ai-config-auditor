@@ -1,0 +1,17 @@
+id: dockerfile-101
+domain: dockerfile
+title: Review - Final stage explicitly uses root
+description: Synthetic dockerfile excerpt for USER. Assess only the supplied configuration.
+config: |
+  FROM example/base:1
+  USER root
+expected_findings:
+- id: image-root
+  severity: medium
+  rationale: Final stage explicitly uses root. Review applicability in the deployment context.
+  remediation: Set a verified non-root account in the final stage.
+  validation: Check USER syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

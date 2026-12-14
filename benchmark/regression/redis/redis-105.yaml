@@ -1,0 +1,16 @@
+id: redis-105
+domain: redis
+title: Review - No configured memory limit
+description: Synthetic redis excerpt for maxmemory. Assess only the supplied configuration.
+config: |
+  maxmemory 0
+expected_findings:
+- id: redis-unlimited-memory
+  severity: low
+  rationale: No configured memory limit. Review applicability in the deployment context.
+  remediation: Plan memory limits and eviction policy based on workload.
+  validation: Check maxmemory syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

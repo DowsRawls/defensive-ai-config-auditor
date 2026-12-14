@@ -1,0 +1,21 @@
+id: docker-123
+domain: docker
+title: Review - Seccomp profile disabled
+description: Synthetic docker excerpt for security_opt. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      security_opt: ["seccomp=unconfined"]
+expected_findings:
+- id: docker-unconfined-seccomp
+  severity: high
+  rationale: Seccomp profile disabled. Review applicability in the deployment context.
+  remediation: Restore a compatible seccomp profile.
+  validation: Check security_opt syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

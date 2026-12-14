@@ -1,0 +1,19 @@
+id: systemd-115
+domain: systemd
+title: Review - Module protection off
+description: Synthetic systemd excerpt for ProtectKernelModules. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  ProtectKernelModules=no
+expected_findings:
+- id: unit-kernel-modules
+  severity: medium
+  rationale: Module protection off. Review applicability in the deployment context.
+  remediation: Restrict kernel module changes where supported.
+  validation: Check ProtectKernelModules syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

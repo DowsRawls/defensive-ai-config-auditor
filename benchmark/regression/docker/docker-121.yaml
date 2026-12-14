@@ -1,0 +1,21 @@
+id: docker-121
+domain: docker
+title: Review - Broad administration capability
+description: Synthetic docker excerpt for cap_add. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      cap_add: ["SYS_ADMIN"]
+expected_findings:
+- id: docker-admin-capability
+  severity: high
+  rationale: Broad administration capability. Review applicability in the deployment context.
+  remediation: Remove SYS_ADMIN unless explicitly justified.
+  validation: Check cap_add syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

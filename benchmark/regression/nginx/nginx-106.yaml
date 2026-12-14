@@ -1,0 +1,11 @@
+id: nginx-106
+domain: nginx
+title: Control - No explicit upload limit in this excerpt
+description: Synthetic nginx excerpt for client_max_body_size. Assess only the supplied configuration.
+config: |
+  server { client_max_body_size 2m; location /upload { proxy_pass http://app; } }
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

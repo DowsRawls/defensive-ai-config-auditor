@@ -1,0 +1,11 @@
+id: linux-118
+domain: linux
+title: Control - No login time limit
+description: Synthetic linux excerpt for logingracetime. Assess only the supplied configuration.
+config: |
+  logingracetime 60
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

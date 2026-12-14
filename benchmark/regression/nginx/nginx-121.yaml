@@ -1,0 +1,18 @@
+id: nginx-121
+domain: nginx
+title: Review - OCSP response verification explicitly off
+description: Synthetic nginx excerpt for ssl_stapling_verify. Assess only the supplied configuration.
+config: |
+  server {
+    ssl_stapling_verify off;
+  }
+expected_findings:
+- id: nginx-stapling-verify
+  severity: medium
+  rationale: OCSP response verification explicitly off. Review applicability in the deployment context.
+  remediation: When stapling is used, configure trust and verify responses.
+  validation: Check ssl_stapling_verify syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

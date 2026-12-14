@@ -1,0 +1,12 @@
+id: permissions-114
+domain: permissions
+title: Control - Set-user-ID bit on configuration
+description: Synthetic permissions excerpt for mode. Assess only the supplied configuration.
+config: |
+  path: /etc/example.conf
+  mode: "0600"
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

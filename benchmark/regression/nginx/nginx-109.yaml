@@ -1,0 +1,18 @@
+id: nginx-109
+domain: nginx
+title: Review - Version disclosure enabled
+description: Synthetic nginx excerpt for server_tokens. Assess only the supplied configuration.
+config: |
+  server {
+    server_tokens on;
+  }
+expected_findings:
+- id: nginx-server-version
+  severity: low
+  rationale: Version disclosure enabled. Review applicability in the deployment context.
+  remediation: Consider disabling version disclosure.
+  validation: Check server_tokens syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

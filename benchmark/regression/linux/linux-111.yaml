@@ -1,0 +1,16 @@
+id: linux-111
+domain: linux
+title: Review - Tunnel devices allowed
+description: Synthetic linux excerpt for permittunnel. Assess only the supplied configuration.
+config: |
+  permittunnel yes
+expected_findings:
+- id: ssh-tunnels
+  severity: medium
+  rationale: Tunnel devices allowed. Review applicability in the deployment context.
+  remediation: Limit tunnel devices to reviewed accounts.
+  validation: Check permittunnel syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

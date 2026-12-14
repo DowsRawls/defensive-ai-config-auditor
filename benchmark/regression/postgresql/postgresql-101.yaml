@@ -1,0 +1,16 @@
+id: postgresql-101
+domain: postgresql
+title: Review - TLS explicitly disabled
+description: Synthetic postgresql excerpt for ssl. Assess only the supplied configuration.
+config: |
+  ssl = 'off'
+expected_findings:
+- id: postgres-no-tls
+  severity: high
+  rationale: TLS explicitly disabled. Review applicability in the deployment context.
+  remediation: Check connection scope and enable TLS for remote clients.
+  validation: Check ssl syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

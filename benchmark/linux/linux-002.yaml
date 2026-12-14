@@ -1,5 +1,5 @@
 id: linux-002
-domain: linux
+domain: systemd
 title: Service runs as root without hardening
 description: A network-facing synthetic systemd unit uses the default root identity and no listed sandboxing.
 config: |

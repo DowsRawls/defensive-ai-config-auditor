@@ -14,13 +14,13 @@ def test_rules_cli_outputs_stable_catalog():
 
     assert result.returncode == 0, result.stdout + result.stderr
     report = json.loads(result.stdout)
-    assert report["ruleset_version"] == 1
-    assert report["rules_count"] == 7
+    assert report["ruleset_version"] == 2
+    assert report["rules_count"] == 72
     assert report["advisory_only"] is True
     assert [(rule["domain"], rule["id"]) for rule in report["rules"]] == sorted(
         (rule["domain"], rule["id"]) for rule in report["rules"]
     )
-    assert {rule["severity"] for rule in report["rules"]} == {"medium", "high"}
+    assert {rule["severity"] for rule in report["rules"]} == {"low", "medium", "high"}
 
 
 def test_analyze_cli_outputs_json(tmp_path):

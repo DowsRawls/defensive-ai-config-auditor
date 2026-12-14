@@ -1,0 +1,16 @@
+id: redis-101
+domain: redis
+title: Review - Protected mode disabled
+description: Synthetic redis excerpt for protected-mode. Assess only the supplied configuration.
+config: |
+  protected-mode no
+expected_findings:
+- id: redis-no-protected-mode
+  severity: high
+  rationale: Protected mode disabled. Review applicability in the deployment context.
+  remediation: Review isolation and enable protected mode where appropriate.
+  validation: Check protected-mode syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

@@ -1,0 +1,16 @@
+id: linux-115
+domain: linux
+title: Review - X11 forwarding enabled
+description: Synthetic linux excerpt for x11forwarding. Assess only the supplied configuration.
+config: |
+  x11forwarding yes
+expected_findings:
+- id: ssh-x11
+  severity: low
+  rationale: X11 forwarding enabled. Review applicability in the deployment context.
+  remediation: Disable X11 forwarding on headless services.
+  validation: Check x11forwarding syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

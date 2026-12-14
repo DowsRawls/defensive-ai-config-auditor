@@ -1,0 +1,14 @@
+id: systemd-116
+domain: systemd
+title: Control - Module protection off
+description: Synthetic systemd excerpt for ProtectKernelModules. Assess only the supplied configuration.
+config: |
+  [Service]
+  ExecStart=/opt/example
+  User=web
+  ProtectKernelModules=yes
+expected_findings: []
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- control

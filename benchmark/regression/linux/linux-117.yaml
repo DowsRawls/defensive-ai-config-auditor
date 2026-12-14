@@ -1,0 +1,16 @@
+id: linux-117
+domain: linux
+title: Review - No login time limit
+description: Synthetic linux excerpt for logingracetime. Assess only the supplied configuration.
+config: |
+  logingracetime 0
+expected_findings:
+- id: ssh-unlimited-grace
+  severity: medium
+  rationale: No login time limit. Review applicability in the deployment context.
+  remediation: Set a bounded login grace time.
+  validation: Check logingracetime syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

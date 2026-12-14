@@ -1,0 +1,21 @@
+id: docker-125
+domain: docker
+title: Review - AppArmor profile disabled
+description: Synthetic docker excerpt for security_opt. Assess only the supplied configuration.
+config: |
+  services:
+    app:
+      image: "example/app:1.0"
+      user: "1000"
+      read_only: true
+      security_opt: ["apparmor=unconfined"]
+expected_findings:
+- id: docker-unconfined-apparmor
+  severity: high
+  rationale: AppArmor profile disabled. Review applicability in the deployment context.
+  remediation: Use a reviewed AppArmor profile where supported.
+  validation: Check security_opt syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

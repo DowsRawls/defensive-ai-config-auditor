@@ -1,0 +1,17 @@
+id: permissions-115
+domain: permissions
+title: Review - Set-group-ID bit on configuration
+description: Synthetic permissions excerpt for mode. Assess only the supplied configuration.
+config: |
+  path: /etc/example.conf
+  mode: "2600"
+expected_findings:
+- id: setgid-config
+  severity: medium
+  rationale: Set-group-ID bit on configuration. Review applicability in the deployment context.
+  remediation: Review and clear unnecessary set-group-ID bits.
+  validation: Check mode syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

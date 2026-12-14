@@ -1,0 +1,17 @@
+id: permissions-103
+domain: permissions
+title: Review - Group can modify service file
+description: Synthetic permissions excerpt for mode. Assess only the supplied configuration.
+config: |
+  path: /etc/example.conf
+  mode: "0620"
+expected_findings:
+- id: group-write-config
+  severity: medium
+  rationale: Group can modify service file. Review applicability in the deployment context.
+  remediation: Verify group membership and limit writers.
+  validation: Check mode syntax and verify required behavior in isolation.
+human_review: Check inherited settings, owner requirements and compatibility before changing anything.
+tags:
+- regression
+- positive

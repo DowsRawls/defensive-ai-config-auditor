@@ -1,5 +1,5 @@
 id: linux-004
-domain: linux
+domain: systemd
 title: Restricted systemd service control
 description: A synthetic service control uses a dedicated identity and selected sandboxing directives.
 config: |
