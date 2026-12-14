@@ -69,19 +69,19 @@ def validate_predictions(
     return errors
 
 
-def _score(cases: list[dict[str,Any]], supplied: dict[str,dict[str,Any]]) -> dict[str,Any]:
+def _score(cases: list[dict[str, Any]], supplied: dict[str, dict[str, Any]]) -> dict[str, Any]:
     tp = fp = fn = controls = reviewed_controls = control_fp = 0
     remedied = assessed = reviewed = abstained = failed = missing = 0
     for case in cases:
-        prediction = supplied.get(case["id"],{})
-        status = prediction.get("decision","review")
+        prediction = supplied.get(case["id"], {})
+        status = prediction.get("decision", "review")
         wanted = {f["id"] for f in case["expected_findings"]}
-        answered = bool(prediction) and status=="review"
+        answered = bool(prediction) and status == "review"
         found = set(prediction["finding_ids"]) if answered else set()
         reviewed += answered
         missing += not prediction
-        abstained += status=="insufficient_context"
-        failed += status=="error"
+        abstained += status == "insufficient_context"
+        failed += status == "error"
         tp += len(wanted & found)
         fp += len(found - wanted)
         fn += len(wanted - found)
@@ -93,35 +93,55 @@ def _score(cases: list[dict[str,Any]], supplied: dict[str,dict[str,Any]]) -> dic
             assessed += 1
             remedied += prediction["remediation_valid"] is True
 
-    def ratio(a:int,b:int) -> float | None:
-        return round(a/b,4) if b else None
+    def ratio(a: int, b: int) -> float | None:
+        return round(a / b, 4) if b else None
 
-    return {"cases":len(cases),"reviewed":reviewed,"missing":missing,"abstained":abstained,"errors":failed,
-            "coverage":ratio(reviewed,len(cases)), "tp":tp,"fp":fp,"fn":fn,
-            "precision":ratio(tp,tp+fp),"recall":ratio(tp,tp+fn),"f1":ratio(2*tp,2*tp+fp+fn),
-            "control_cases":controls,"reviewed_controls":reviewed_controls,"control_false_positives":control_fp,
-            "false_positive_rate":ratio(control_fp,reviewed_controls),
-            "remediation_validity":ratio(remedied,assessed),"remediations_assessed":assessed,
-            "remediation_coverage":ratio(assessed,reviewed)}
+    return {
+        "cases": len(cases),
+        "reviewed": reviewed,
+        "missing": missing,
+        "abstained": abstained,
+        "errors": failed,
+        "coverage": ratio(reviewed, len(cases)),
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "precision": ratio(tp, tp + fp),
+        "recall": ratio(tp, tp + fn),
+        "f1": ratio(2 * tp, 2 * tp + fp + fn),
+        "control_cases": controls,
+        "reviewed_controls": reviewed_controls,
+        "control_false_positives": control_fp,
+        "false_positive_rate": ratio(control_fp, reviewed_controls),
+        "remediation_validity": ratio(remedied, assessed),
+        "remediations_assessed": assessed,
+        "remediation_coverage": ratio(assessed, reviewed),
+    }
 
 
-def evaluate(cases:list[dict[str,Any]],predictions:list[dict[str,Any]]) -> dict[str,Any]:
-    expected={case["id"] for case in cases}
-    if not cases or len(expected)!=len(cases):
+def evaluate(cases: list[dict[str, Any]], predictions: list[dict[str, Any]]) -> dict[str, Any]:
+    expected = {case["id"] for case in cases}
+    if not cases or len(expected) != len(cases):
         raise ValueError("empty or duplicate benchmark")
-    supplied:dict[str,dict[str,Any]]={}
+    supplied: dict[str, dict[str, Any]] = {}
     for prediction in predictions:
-        key=prediction["case_id"]
+        key = prediction["case_id"]
         if key in supplied:
             raise ValueError(f"duplicate case id: {key}")
-        supplied[key]=prediction
-    unknown=sorted(set(supplied)-expected)
+        supplied[key] = prediction
+    unknown = sorted(set(supplied) - expected)
     if unknown:
         raise ValueError(f"unknown case ids: {', '.join(unknown)}")
-    metrics=_score(cases,supplied)
-    metrics["by_domain"]={d:_score([c for c in cases if c["domain"]==d],supplied)
-                          for d in sorted({c["domain"] for c in cases})}
-    for key in ("duration_ms","input_tokens","output_tokens","cost_usd"):
-        values=[p.get(key) for p in predictions]
-        metrics[key]=round(sum(x for x in values if isinstance(x,(int,float))),8) if values and all(isinstance(v,(int,float)) for v in values) else None
+    metrics = _score(cases, supplied)
+    metrics["by_domain"] = {
+        d: _score([c for c in cases if c["domain"] == d], supplied)
+        for d in sorted({c["domain"] for c in cases})
+    }
+    for key in ("duration_ms", "input_tokens", "output_tokens", "cost_usd"):
+        values = [p.get(key) for p in predictions]
+        metrics[key] = (
+            round(sum(x for x in values if isinstance(x, (int, float))), 8)
+            if values and all(isinstance(v, (int, float)) for v in values)
+            else None
+        )
     return metrics

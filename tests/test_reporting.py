@@ -32,9 +32,7 @@ def test_failure_threshold_can_consider_only_new_unsuppressed_findings():
     report = _scan_report()
     report["reports"][0]["findings"][0]["baseline_state"] = "unchanged"
     report["reports"][1]["findings"][0]["baseline_state"] = "new"
-    report["reports"][1]["findings"][0]["suppression"] = {
-        "reason": "Reviewed", "expires_on": "2099-01-01"
-    }
+    report["reports"][1]["findings"][0]["suppression"] = {"reason": "Reviewed", "expires_on": "2099-01-01"}
 
     assert meets_failure_threshold(report, "medium", only_new=True) is False
     results = to_sarif(report)["runs"][0]["results"]
@@ -47,13 +45,14 @@ def test_sarif_has_deduplicated_rules_results_and_input_errors():
 
     assert sarif["version"] == "2.1.0"
     assert len(run["tool"]["driver"]["rules"]) == 1
-    assert [result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] for result in run["results"]] == [
+    assert [
+        result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] for result in run["results"]
+    ] == [
         "a/nginx.conf",
         "b/nginx.conf",
     ]
     assert [
-        result["locations"][0]["physicalLocation"]["region"]["startLine"]
-        for result in run["results"]
+        result["locations"][0]["physicalLocation"]["region"]["startLine"] for result in run["results"]
     ] == [7, 7]
     assert all(result["level"] == "warning" for result in run["results"])
     assert run["invocations"][0]["executionSuccessful"] is False
@@ -80,7 +79,7 @@ def test_sarif_single_file_high_severity_maps_to_error():
     assert result["ruleId"] == "privileged-container"
     assert result["level"] == "error"
     assert result["properties"]["advisory_only"] is True
-    assert [
-        location["physicalLocation"]["region"]["startLine"]
-        for location in result["locations"]
-    ] == [4, 8]
+    assert [location["physicalLocation"]["region"]["startLine"] for location in result["locations"]] == [
+        4,
+        8,
+    ]

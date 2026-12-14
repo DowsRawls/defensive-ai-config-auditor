@@ -9,11 +9,13 @@ def _report(filename, finding_ids):
     return {
         "domain": "nginx",
         "pattern": "*.conf",
-        "reports": [{
-            "file": filename,
-            "domain": "nginx",
-            "findings": [{"id": finding_id, "severity": "medium"} for finding_id in finding_ids],
-        }],
+        "reports": [
+            {
+                "file": filename,
+                "domain": "nginx",
+                "findings": [{"id": finding_id, "severity": "medium"} for finding_id in finding_ids],
+            }
+        ],
     }
 
 
@@ -24,14 +26,12 @@ def test_baseline_marks_new_unchanged_and_resolved_findings(tmp_path):
     current = _report("nginx.conf", ["old", "new"])
     report = apply_baseline(current, load_baseline(path), str(path))
 
-    assert [item["baseline_state"] for item in report["reports"][0]["findings"]] == [
-        "unchanged", "new"
-    ]
+    assert [item["baseline_state"] for item in report["reports"][0]["findings"]] == ["unchanged", "new"]
     assert report["baseline"]["new_findings_count"] == 1
     assert report["baseline"]["unchanged_findings_count"] == 1
-    assert report["baseline"]["resolved_findings"] == [{
-        "domain": "nginx", "file": "nginx.conf", "finding_id": "resolved"
-    }]
+    assert report["baseline"]["resolved_findings"] == [
+        {"domain": "nginx", "file": "nginx.conf", "finding_id": "resolved"}
+    ]
 
 
 @pytest.mark.parametrize("document", [{}, {"domain": "nginx"}, {"domain": 1, "findings": []}])

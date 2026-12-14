@@ -4,59 +4,30 @@
 
 [← Projektanleitung](../README.de.md)
 
-Das lokale Dashboard prüft Konfigurationstexte für Docker Compose, Nginx und SSH mit den vorhandenen deterministischen Regeln. Oberfläche, Regelbeschreibungen und Empfehlungen sind auf Russisch; Regelkennungen, Analysatorbefunde und heruntergeladenes JSON behalten den Originaltext bei. Es wird kein Modell aufgerufen und es werden keine Änderungen angewendet.
+## Start
 
-## Lokal starten
-
-Python 3.11 oder neuer ist erforderlich. Im Stammverzeichnis des Repositorys:
+Projekt gemäß README installieren und einen der folgenden Befehle wählen. [Lokales Dashboard](http://127.0.0.1:8080) öffnen. Strg+C beendet den Python-Prozess. Docker bindet an Loopback. Wegen fehlender Anmeldung nur lokal verwenden.
 
 ```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS / Linux: source .venv/bin/activate
-python -m pip install -e ".[dev]"
 da-config-dashboard
-```
-
-Öffnen Sie [das Dashboard](http://127.0.0.1:8080). Beenden Sie den Server mit Strg+C. Alternativ: `python -m defensive_ai_config_auditor.dashboard`. Für einen anderen lokalen Port: `da-config-dashboard --port 8081`.
-
-## Mit Docker starten
-
-```bash
+da-config-dashboard --history audits.sqlite3 --ollama-model llama3.2:latest --ollama-model qwen3:8b
 docker compose up --build -d dashboard
-docker compose ps dashboard
-docker compose stop dashboard
 ```
 
-Öffnen Sie [das Dashboard](http://127.0.0.1:8080). Der Dienst läuft ohne Root-Rechte mit einem schreibgeschützten Dateisystem. Port 8080 wird nur an der Loopback-Adresse veröffentlicht. Die Zustandsprüfung ruft `GET /api/health` auf. Docker Desktop muss laufen und seine Linux-Engine muss erreichbar sein.
+Python und Ollama auf demselben Rechner mit bereits installierten lokalen Modellen starten. Standardmäßig sind Modelle und Speicherung deaktiviert.
 
-## Konfiguration prüfen
+## Ablauf
 
-1. Wählen Sie Docker Compose, Nginx oder Linux · SSH. Die Linux-Prüfung ist auf die SSH-Regeln im Katalog begrenzt.
-2. Fügen Sie Text ein, wählen Sie **Открыть файл** (Datei öffnen), ziehen Sie eine Datei in den Editor oder wählen Sie **Пример** (Beispiel). Beispiele dienen zur Demonstration und sind keine Ergebnisse eines realen Systems oder Benchmarks. Beim Öffnen einer Datei werden weder der Typ ausgewählt noch die Analyse automatisch gestartet. Der Editor zeigt Zeilennummern und Cursorposition; die Schaltfläche im Kopf erweitert ihn auf die volle Breite. Nach dem Leeren oder Ersetzen nichtleeren Texts ist **Отменить** (Rückgängig) verfügbar, bis Sie den Text manuell bearbeiten oder den Typ ändern.
-3. Klicken Sie auf **Проверить конфигурацию** (Konfiguration prüfen) oder drücken Sie **Strg+Enter** (**⌘+Enter** auf macOS) innerhalb des Formulars. Die Übersicht zeigt Befunde und aktivierte Regeln der letzten erfolgreichen Prüfung sowie Dateiname, Uhrzeit und Anfragedauer.
-4. Filtern Sie nach hohem oder mittlerem Risiko oder suchen Sie nach Kennungen, Beschreibungen, Befunden, Empfehlungen und Zeilennummern. Sortieren Sie nach Risiko oder Quellzeile; ein Zähler zeigt die sichtbaren Befunde. Ein Klick auf die Zeilennummer markiert die Quellzeile und scrollt zu ihr. Öffnen Sie **Рекомендация по исправлению**, um die Empfehlung anzuzeigen.
-5. Mit **Экспорт JSON** laden Sie den aktuellen Bericht herunter. Wenn Text, Typ oder Dateiname geändert werden, wird das vorherige Ergebnis als veraltet markiert. Der Export bleibt bis zur nächsten erfolgreichen Prüfung deaktiviert.
+1. Sprache und Design in der Kopfzeile einstellen. Eines der neun Formate wählen. Für Linux-Dateirechte YAML mit `mode: "0640"` verwenden, für SSH sshd_config und für systemd [Service]. Text einfügen, Beispiel laden oder 1–20 verschieden benannte Dateien eines Formats ablegen. UTF-8, ohne Nullbytes, pro Datei höchstens 1 000 000 Bytes, für die JSON-Anfrage insgesamt höchstens 6 004 096 Bytes.
+2. Regeln und Schweregrade für diese Sitzung im Katalog auswählen. Der Punkt zeigt die Vorgabe. Alle aktivieren setzt auch die Schweregrade zurück. Mit Strg+Enter oder ⌘+Enter prüfen. Ergebnisse durchsuchen, filtern oder sortieren. Zeilennummern führen zum aktuellen Text. Nach Änderungen vor Navigation und Export erneut prüfen.
+3. Vollständigen Bericht als JSON, SARIF oder HTML speichern. Für PDF im Druckdialog Als PDF speichern wählen. Berichte können vertrauliche Datei- und Dienstnamen enthalten.
+4. Mit `--history` starten und vor der Prüfung Bericht speichern auswählen. Projekte erscheinen nach dem ersten Speichern. SQLite speichert Berichte ohne Konfigurationstext. Datenbank schützen und bei Bedarf einzelne Einträge löschen. Die Übersicht zeigt die letzten 20 Prüfungen und die Risikoverteilung des aktuellen Berichts.
+5. Zwei Berichte desselben Projekts mit identischen Dateien, Regeln und Schweregraden vergleichen. Die erste Prüfung muss vollständig sein. Fehlerhafte Dateien bleiben ungeklärt. Der Textvergleich verarbeitet bis zu 100 000 Zeichen je Version und 10 000 Zeilenumbrüche insgesamt. Der Vergleich wird nicht gespeichert.
 
-Eingaben müssen UTF-8-kodiert und höchstens 1.000.000 Bytes groß sein. Leere Dateien und Dateien mit Nullbytes werden abgelehnt. Leerer Text, ungültiges Docker-YAML und falsche Anfragetypen führen zu einer Fehlermeldung; ein vorheriges erfolgreiches Ergebnis bleibt sichtbar. Veraltete Ergebnisse erhalten einen Hinweis; Zeilensprünge und Export bleiben bis zur erneuten Prüfung deaktiviert. Der Katalog lässt sich nach Typ filtern; jede Regel zeigt auf Wunsch Beschreibung und Empfehlung. Eine fehlgeschlagene Katalogabfrage kann wiederholt werden.
+## KI-Labor
 
-## Daten und Grenzen
+Der Regelmodus läuft lokal. Im Assistenzmodus erhält das Modell die Regelbefunde. Beim Vergleich erhalten Modelle unabhängig dieselben reduzierten Angaben ohne Regelbefunde. Vor Versand Vorschau prüfen und bestätigen. Nur bekannte Felder, Kategorien, Angaben zur Präsenz und Regelbedingungen werden übermittelt. Auch Strukturen können vertraulich sein. Konfidenz ist eine Selbsteinschätzung. [Modelle und Kosten](models.md).
 
-Der Text wird an den Dashboard-Server gesendet, im Speicher verarbeitet und von der Anwendung weder gespeichert noch protokolliert. Die Seite verwendet keine externen Schriftarten, Skripte oder Analysedienste. Der aktuelle Bericht und vorherige Text für das Rückgängigmachen bleiben nur im Seitenspeicher; beim Neuladen werden sie gelöscht. Heruntergeladenes JSON enthält Dateinamen, Befunde und Empfehlungen und kann sensible Konfigurationsdetails enthalten.
+Lokale Vorlagen schlagen Änderungen für unterstützte Zeilen vor. Diff prüfen, Übernahme im Editor bestätigen und erneut testen. Dateien bleiben unverändert. Neuladen leert den Text.
 
-Dies ist ein lokaler Dienst für Entwicklung und Prüfung ohne Authentifizierung, TLS oder Konfiguration für eine öffentliche Bereitstellung. Behalten Sie die Loopback-Bindung bei. Der optionale Parameter `--host` ist für isolierte Containernetzwerke vorgesehen. Das Dashboard analysiert eine einzelne Konfiguration; Verzeichnisscans, Ausnahmen, Baseline-Vergleiche und SARIF-Export sind über die CLI verfügbar. Keine Befunde sind kein Sicherheitsnachweis. Prüfen und testen Sie jede vorgeschlagene Änderung selbst.
-
-## API und Tests
-
-- `GET /api/health`: Dienststatus und Kennzeichnung als beratende Analyse.
-- `GET /api/rules`: vollständiger, versionierter Regelkatalog.
-- `POST /api/analyze`: JSON mit `text`, `domain` (`docker`, `nginx` oder `linux`) und optional `filename` (Anzeigename, kein Dateipfad auf dem Server).
-
-```bash
-python -m pytest
-# Reproduzierbare Tests im Container:
-docker compose run --rm --build test
-```
-
-Weitere Informationen zu CLI-Richtlinien und Python-Versionen: [Analysator](analyzer.md), [Tests](testing.md).
+Bis zu fünf passende predictions.json-Dateien mit dem gewählten Testsatz vergleichen und Ergebnisse als JSON speichern. Striche markieren fehlende Messwerte. [Methodik](methodology.md).

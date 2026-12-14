@@ -1,7 +1,6 @@
 import json
 import subprocess
 import sys
-from pathlib import Path
 
 
 def test_rules_cli_outputs_stable_catalog():
@@ -70,9 +69,7 @@ def test_analyze_cli_applies_explicit_rule_allowlist(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     report = json.loads(result.stdout)
     assert report["enabled_rules"] == ["directory-listing-enabled"]
-    assert [finding["id"] for finding in report["findings"]] == [
-        "directory-listing-enabled"
-    ]
+    assert [finding["id"] for finding in report["findings"]] == ["directory-listing-enabled"]
 
 
 def test_analyze_cli_rejects_missing_file(tmp_path):
@@ -176,20 +173,37 @@ def test_scan_cli_returns_input_error_after_printing_report(tmp_path):
 def test_scan_cli_applies_reviewed_suppression(tmp_path):
     (tmp_path / "nginx.conf").write_text("autoindex on;\n", encoding="utf-8")
     suppressions = tmp_path / "suppressions.json"
-    suppressions.write_text(json.dumps({
-        "version": 1,
-        "suppressions": [{
-            "finding_id": "directory-listing-enabled",
-            "file": "nginx.conf",
-            "reason": "Reviewed fixture",
-            "expires_on": "2099-01-01",
-        }],
-    }), encoding="utf-8")
+    suppressions.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "suppressions": [
+                    {
+                        "finding_id": "directory-listing-enabled",
+                        "file": "nginx.conf",
+                        "reason": "Reviewed fixture",
+                        "expires_on": "2099-01-01",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
     result = subprocess.run(
         [
-            sys.executable, "-m", "defensive_ai_config_auditor.cli", "scan",
-            str(tmp_path), "--domain", "nginx", "--pattern", "*.conf",
-            "--suppressions", str(suppressions), "--fail-on", "medium",
+            sys.executable,
+            "-m",
+            "defensive_ai_config_auditor.cli",
+            "scan",
+            str(tmp_path),
+            "--domain",
+            "nginx",
+            "--pattern",
+            "*.conf",
+            "--suppressions",
+            str(suppressions),
+            "--fail-on",
+            "medium",
         ],
         capture_output=True,
         text=True,
@@ -205,21 +219,38 @@ def test_scan_cli_applies_reviewed_suppression(tmp_path):
 def test_scan_cli_baseline_gates_only_new_findings(tmp_path):
     (tmp_path / "nginx.conf").write_text("autoindex on;\n", encoding="utf-8")
     baseline = tmp_path / "baseline.json"
-    baseline.write_text(json.dumps({
-        "root": str(tmp_path),
-        "domain": "nginx",
-        "pattern": "*.conf",
-        "reports": [{
-            "file": "nginx.conf",
-            "domain": "nginx",
-            "findings": [{"id": "directory-listing-enabled"}],
-        }],
-    }), encoding="utf-8")
+    baseline.write_text(
+        json.dumps(
+            {
+                "root": str(tmp_path),
+                "domain": "nginx",
+                "pattern": "*.conf",
+                "reports": [
+                    {
+                        "file": "nginx.conf",
+                        "domain": "nginx",
+                        "findings": [{"id": "directory-listing-enabled"}],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
     result = subprocess.run(
         [
-            sys.executable, "-m", "defensive_ai_config_auditor.cli", "scan",
-            str(tmp_path), "--domain", "nginx", "--pattern", "*.conf",
-            "--baseline", str(baseline), "--fail-on", "medium",
+            sys.executable,
+            "-m",
+            "defensive_ai_config_auditor.cli",
+            "scan",
+            str(tmp_path),
+            "--domain",
+            "nginx",
+            "--pattern",
+            "*.conf",
+            "--baseline",
+            str(baseline),
+            "--fail-on",
+            "medium",
         ],
         capture_output=True,
         text=True,
@@ -236,9 +267,19 @@ def test_scan_cli_baseline_gates_only_new_findings(tmp_path):
 def test_text_cli_preserves_policy_exit_and_reports_partial_scan(tmp_path):
     (tmp_path / "good.conf").write_text("autoindex on;\n", encoding="utf-8")
     command = [
-        sys.executable, "-m", "defensive_ai_config_auditor.cli", "scan",
-        str(tmp_path), "--domain", "nginx", "--pattern", "*.conf",
-        "--format", "text", "--fail-on", "medium",
+        sys.executable,
+        "-m",
+        "defensive_ai_config_auditor.cli",
+        "scan",
+        str(tmp_path),
+        "--domain",
+        "nginx",
+        "--pattern",
+        "*.conf",
+        "--format",
+        "text",
+        "--fail-on",
+        "medium",
     ]
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     assert result.returncode == 2

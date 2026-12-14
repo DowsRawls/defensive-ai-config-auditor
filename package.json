@@ -1,0 +1,12 @@
+{
+  "name": "config-auditor-browser-tests",
+  "private": true,
+  "scripts": {
+    "test": "node tests/browser.cjs",
+    "check": "prettier --check \"src/defensive_ai_config_auditor/static/*\" tests/browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "prettier": "3.6.2"
+  }
+}

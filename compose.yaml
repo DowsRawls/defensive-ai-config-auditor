@@ -1,6 +1,7 @@
 name: defensive-ai-config-auditor
 
 x-test-service: &test-service
+  network_mode: none
   working_dir: /app
   read_only: true
   tmpfs:
@@ -14,6 +15,7 @@ services:
     <<: *test-service
     build:
       context: .
+      target: test
       args:
         PYTHON_VERSION: 3.11.16-slim-trixie
 
@@ -22,6 +24,7 @@ services:
     profiles: [matrix]
     build:
       context: .
+      target: test
       args:
         PYTHON_VERSION: 3.12.14-slim-trixie
 
@@ -30,6 +33,7 @@ services:
     profiles: [matrix]
     build:
       context: .
+      target: test
       args:
         PYTHON_VERSION: 3.13.15-slim-trixie
 
@@ -38,12 +42,14 @@ services:
     profiles: [matrix]
     build:
       context: .
+      target: test
       args:
         PYTHON_VERSION: 3.14.7-slim-trixie
 
   dashboard:
     build:
       context: .
+      target: runtime
     command: ["python", "-m", "defensive_ai_config_auditor.dashboard", "--host", "0.0.0.0", "--port", "8080"]
     ports:
       - "127.0.0.1:8080:8080"

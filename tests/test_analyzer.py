@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 
 from defensive_ai_config_auditor.analyzer import (
-    AnalysisError,
     MAX_CONFIG_BYTES,
+    AnalysisError,
     analyze_file,
     scan_directory,
 )
@@ -138,9 +138,7 @@ def test_explicit_rule_selection_filters_and_records_scope(tmp_path):
 
     assert result["enabled_rules"] == ["directory-listing-enabled"]
     assert result["ruleset_version"] == 2
-    assert [finding["id"] for finding in result["findings"]] == [
-        "directory-listing-enabled"
-    ]
+    assert [finding["id"] for finding in result["findings"]] == ["directory-listing-enabled"]
 
 
 @pytest.mark.parametrize(

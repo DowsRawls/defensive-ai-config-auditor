@@ -7,9 +7,7 @@
 | [Project instructions →](README.md) | [Инструкция по проекту →](README.ru.md) | **Projektanleitung · aktuelle Sprache** |
 | [Dashboard guide →](docs/dashboard.md) | [Руководство по панели →](docs/dashboard.ru.md) | [Dashboard-Anleitung →](docs/dashboard.de.md) |
 
-Ein minimales Forschungs-MVP zur Bewertung, ob ein KI-gestützter Prüfer unsichere Einstellungen in Docker Compose, Nginx und Linux erkennen und sichere Korrekturen vorschlagen kann.
-
-Das Repository enthält einen kleinen defensiven Benchmark und einen deterministischen Evaluator. Es enthält keinen Exploit-Code, behauptet keine Modellleistung und wendet keine Änderungen automatisch an. Vorschläge müssen von Menschen geprüft und in einer isolierten Umgebung getestet werden.
+**1.0 · Lokale Konfigurationsprüfung und reproduzierbare Auswertung.** 72 Regeln für Docker Compose, Nginx, OpenSSH, systemd, Linux-Dateirechte, Kubernetes, Dockerfile, PostgreSQL und Redis. Einzelne Dateien oder Gruppen prüfen. KI und SQLite sind optional.
 
 ## Forschungsfragen
 
@@ -28,6 +26,7 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 python -m pip install -e ".[dev]"
 da-config-audit validate benchmark
+da-config-audit benchmark --split development
 da-config-audit evaluate examples/predictions.json benchmark
 python -m pytest
 ```
@@ -42,7 +41,7 @@ Docker verwendet Python 3.11 als Basis und bietet eine Kompatibilitätsmatrix f�
 
 ## Verwaltungsdashboard
 
-Das responsive lokale Dashboard bietet einen Konfigurationseditor, Docker/Nginx/SSH-Auswahl, Risikoübersichten, Filter, Suche, Navigation zu Quellzeilen, Empfehlungen und JSON-Export. Konfigurationstexte werden im Speicher verarbeitet und von der Anwendung nicht gespeichert.
+Das lokale Dashboard bietet Russisch, Englisch und Deutsch, helles und dunkles Design, Projekte, Verlauf, Vergleiche, Schweregrade, ein KI-Labor und Export als JSON, SARIF, HTML und PDF über den Druckdialog. Änderungen nach Prüfung im Editor übernehmen. Dateien bleiben unverändert.
 
 ```bash
 da-config-dashboard
@@ -50,7 +49,7 @@ da-config-dashboard
 docker compose up --build -d dashboard
 ```
 
-Öffnen Sie [das Dashboard](http://127.0.0.1:8080). Die Oberfläche ist auf Russisch. Anleitungen: [English](docs/dashboard.md), [Русский](docs/dashboard.ru.md), [Deutsch](docs/dashboard.de.md). Der Dienst ist für lokale Prüfungen vorgesehen; Authentifizierung und öffentliche Bereitstellung sind nicht eingerichtet.
+Das [lokale Dashboard](http://127.0.0.1:8080) öffnen. [Anleitung](docs/dashboard.de.md) zur lokalen Speicherung und Modellauswahl lesen. Ohne Benutzeranmeldung nur lokal verwenden.
 
 ## Konfiguration über die CLI analysieren
 
@@ -67,7 +66,7 @@ da-config-audit scan services --domain docker --pattern "**/compose*.yaml" --bas
 da-config-audit analyze compose.yaml --domain docker --format text
 ```
 
-Der Analysator gibt beratende Berichte als JSON, SARIF 2.1.0 oder Text aus. Er verändert keine Eingaben, ruft kein Modell auf und greift nicht auf das Netzwerk zu. Verzeichnisscans erfordern einen expliziten Konfigurationstyp und ein relatives Glob-Muster. Scans sind begrenzt und melden Fehler pro Datei, ohne Dateitypen zu erraten.
+Der Analysator gibt beratende Berichte als JSON, SARIF 2.1.0, HTML oder Text aus. Er verändert keine Eingaben, ruft kein Modell auf und greift nicht auf das Netzwerk zu. Verzeichnisscans erfordern einen expliziten Konfigurationstyp und ein relatives Glob-Muster. Scans sind begrenzt und melden Fehler pro Datei, ohne Dateitypen zu erraten.
 
 Befunde führen standardmäßig nicht zu einem Fehlercode. CI kann mit `--fail-on` einen eigenen Richtlinien-Exitcode aktivieren. Geprüfte Ausnahmen benötigen eine genaue Zuordnung, eine Begründung und ein Ablaufdatum; Befunde bleiben sichtbar und abgelaufene Ausnahmen deaktivieren die Richtlinie nicht. Ein vorheriger JSON-Bericht kann als Baseline dienen: Die Richtlinie bewertet dann nur neue Befunde, während unveränderte und behobene Befunde ebenfalls gemeldet werden.
 
@@ -77,18 +76,26 @@ Die Beispieldatei predictions ist absichtlich unvollständig und demonstriert nu
 
 ## Benchmark und Kennzahlen
 
+174 synthetische Fälle umfassen 144 paarweise Regressionstests, 12 ursprüngliche Szenarien und eine getrennte Gruppe von 18 Fällen. Die Entwicklungsmenge schließt diese Gruppe aus. Der Bericht enthält F1, Abdeckung, Fehler und Enthaltungen pro Format. Modelle getrennt von Regeln beurteilen.
+
+```bash
+da-config-audit benchmark --split holdout
+da-config-audit benchmark --predictions examples/predictions.json
+da-config-audit benchmark --split regression --limit 2 --ollama-model llama3.2:latest
+```
+
 Jeder YAML-Fall enthält einen Konfigurationsausschnitt, erwartete Befunde, zulässige Eigenschaften von Korrekturen und einen Hinweis für die manuelle Prüfung. Fälle mit leerem `expected_findings` dienen als Kontrollen für falsch-positive Ergebnisse.
 
 - **Präzision (precision)** = TP / (TP + FP).
 - **Trefferquote (recall)** = TP / (TP + FN).
-- **Falsch-Positiv-Rate** = Kontrollfälle mit mindestens einem vorhergesagten Befund / alle Kontrollfälle.
+- **Falsch-Positiv-Rate** = Kontrollfälle mit mindestens einem vorhergesagten Befund / beantwortete Kontrollfälle.
 - **Gültigkeit der Korrekturen** = gültige eingereichte Korrekturen / alle eingereichten Korrekturen.
 
 Die Gültigkeit wird von einem Menschen oder einem isolierten Testsystem in der predictions-Datei angegeben. Der Evaluator nimmt nicht an, dass ein Text sicher ist, nur weil ein Modell ihn erzeugt hat. Wurde keine Korrektur bewertet, ist der Wert `null`.
 
 ## Umfang und Grenzen
 
-Die 12 Fälle eignen sich für die Entwicklung der Bewertungspipeline, nicht für allgemeine Aussagen. Erwartete Befunde sind kuratierte Kennzeichnungen und keine universelle Sicherheitswahrheit; der Kontext beeinflusst das Risiko. Der kleine Regelsatz erkennt explizite Bedingungen und ist kein vollständiger Sicherheitsscanner. Änderungen erfolgen nicht automatisch. Siehe [Methodik](docs/methodology.md), [Bedrohungsmodell](docs/threat-model.md) und [Sicherheitshinweise](docs/safety.md).
+Die 174 Fälle eignen sich für die Entwicklung der Bewertungspipeline, nicht für allgemeine Aussagen. Erwartete Befunde sind kuratierte Kennzeichnungen und keine universelle Sicherheitswahrheit; der Kontext beeinflusst das Risiko. Der kleine Regelsatz erkennt explizite Bedingungen und ist kein vollständiger Sicherheitsscanner. Änderungen erfolgen nicht automatisch. Siehe [Methodik](docs/methodology.md), [Bedrohungsmodell](docs/threat-model.md) und [Sicherheitshinweise](docs/safety.md).
 
 ## Mitwirken und Sicherheitsmeldungen
 

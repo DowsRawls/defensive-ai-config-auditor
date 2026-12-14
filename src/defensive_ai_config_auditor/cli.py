@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 
 from .analyzer import DOMAINS, AnalysisError, analyze_file, scan_directory
-from .benchmarking import ROOT, SCHEMAS, SPLITS, dataset, run_cases, compare
 from .baseline import BaselineError, apply_baseline, load_baseline
+from .benchmarking import ROOT, SCHEMAS, SPLITS, compare, dataset, run_cases
 from .evaluator import evaluate, load_cases, validate_cases, validate_predictions
-from .reporting import meets_failure_threshold, summarize_report, to_sarif, to_text, to_html
+from .reporting import meets_failure_threshold, summarize_report, to_html, to_sarif, to_text
 from .rules import rules_report
 from .suppressions import SuppressionError, apply_suppressions, load_suppressions
 
@@ -76,40 +76,43 @@ def main() -> int:
     _add_output_options(scan)
     validate = sub.add_parser("validate", help="validate benchmark YAML files")
     validate.add_argument("benchmark", type=Path)
-    validate.add_argument("--schema", type=Path, default=SCHEMAS/"case.schema.json")
+    validate.add_argument("--schema", type=Path, default=SCHEMAS / "case.schema.json")
     score = sub.add_parser("evaluate", help="score a predictions JSON file")
     score.add_argument("predictions", type=Path)
     score.add_argument("benchmark", type=Path)
-    score.add_argument("--schema", type=Path, default=SCHEMAS/"predictions.schema.json")
-    bench=sub.add_parser("benchmark",help="run rules and compare prediction sets")
-    bench.add_argument("benchmark",nargs="?",type=Path,default=ROOT/"benchmark")
-    bench.add_argument("--split",choices=SPLITS,default="development")
-    bench.add_argument("--limit",type=int)
-    bench.add_argument("--ollama-model",action="append",default=[],help="opt in to local inference over minimized case settings")
-    bench.add_argument("--predictions",type=Path,action="append",default=[])
+    score.add_argument("--schema", type=Path, default=SCHEMAS / "predictions.schema.json")
+    bench = sub.add_parser("benchmark", help="run rules and compare prediction sets")
+    bench.add_argument("benchmark", nargs="?", type=Path, default=ROOT / "benchmark")
+    bench.add_argument("--split", choices=SPLITS, default="development")
+    bench.add_argument("--limit", type=int)
+    bench.add_argument(
+        "--ollama-model",
+        action="append",
+        default=[],
+        help="opt in to local inference over minimized case settings",
+    )
+    bench.add_argument("--predictions", type=Path, action="append", default=[])
     args = parser.parse_args()
 
-    if args.command=="benchmark":
+    if args.command == "benchmark":
         try:
-            cases=dataset(args.benchmark,args.split,args.limit)
-            runs={"rules":run_cases(cases,"rules")}
+            cases = dataset(args.benchmark, args.split, args.limit)
+            runs = {"rules": run_cases(cases, "rules")}
             for path in args.predictions:
-                if path.stem in runs or path.stat().st_size>10_000_000:
+                if path.stem in runs or path.stat().st_size > 10_000_000:
                     raise ValueError("duplicate or oversized input")
-                runs[path.stem]=json.loads(path.read_text(encoding="utf-8"))
+                runs[path.stem] = json.loads(path.read_text(encoding="utf-8"))
             for name in args.ollama_model:
-                key="ollama:"+name
+                key = "ollama:" + name
                 if key in runs:
                     raise ValueError("duplicate model")
-                runs[key]=run_cases(cases,key)
-            result=compare(cases,args.split,runs)
-            print(json.dumps(result,indent=2,allow_nan=False))
+                runs[key] = run_cases(cases, key)
+            result = compare(cases, args.split, runs)
+            print(json.dumps(result, indent=2, allow_nan=False))
             return 1 if any(run["metrics"]["errors"] for run in result["runs"].values()) else 0
-        except (ValueError,TypeError,OSError,RecursionError):
+        except (ValueError, TypeError, OSError, RecursionError):
             print("Could not run benchmark. Check the dataset, split, and prediction files.")
             return 1
-
-
 
     if args.command == "rules":
         print(json.dumps(rules_report(), indent=2))
@@ -128,9 +131,7 @@ def main() -> int:
 
     if args.command == "scan":
         try:
-            result = scan_directory(
-                args.root, args.domain, args.pattern, args.max_files, args.rule
-            )
+            result = scan_directory(args.root, args.domain, args.pattern, args.max_files, args.rule)
             _apply_requested_suppressions(result, args.suppressions)
             _apply_requested_baseline(result, args.baseline)
         except (AnalysisError, SuppressionError, BaselineError) as exc:
@@ -154,7 +155,7 @@ def main() -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(f"Could not read predictions: {exc}")
         return 1
-    errors = validate_cases(args.benchmark, SCHEMAS/"case.schema.json")
+    errors = validate_cases(args.benchmark, SCHEMAS / "case.schema.json")
     if errors:
         print("\n".join(errors))
         return 1

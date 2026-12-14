@@ -1,107 +1,639 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Config Auditor</title>
-<link rel="stylesheet" href="/dashboard.css">
-<script src="/dashboard.js" defer></script>
-</head><body>
-<a class="skip-link" href="#configuration"><span data-i="К редактору|Skip to editor|Zum Editor">К редактору</span></a>
-<aside class="sidebar">
-<a class="brand" href="#workspace"><span class="brand-mark">{<span>✓</span>}</span><span>config<span class="brand-light">auditor</span><small>CONFIGURATION REVIEW</small></span></a>
-<div class="nav-label"><span data-i="РАБОЧЕЕ ПРОСТРАНСТВО|WORKSPACE|ARBEITSBEREICH">РАБОЧЕЕ ПРОСТРАНСТВО</span></div>
-<nav></nav>
-<div class="sidebar-note"><strong><span data-i="Проверка вручную|Manual review|Manuelle Prüfung">Проверка вручную</span></strong><p><span data-i="Изучите рекомендации и протестируйте изменения перед применением.|Review recommendations and test changes before use.|Hinweise prüfen und Änderungen vorab testen.">Изучите рекомендации и протестируйте изменения перед применением.</span></p><span class="small-tag"><span data-i="БЕЗ АВТОПРАВОК|ADVISORY ONLY|NUR HINWEISE">БЕЗ АВТОПРАВОК</span></span></div>
-<div class="sidebar-footer" role="status"><span class="status-dot" id="connection-dot"></span><span id="connection">…</span><span class="version">v1.0</span></div>
-</aside>
-<main><header class="topbar"><div class="breadcrumb">Config Auditor <span>/</span><strong id="current"></strong></div>
-<div class="row"><select id="language" aria-label="Language"><option value="ru">Русский</option><option value="en">English</option><option value="de">Deutsch</option></select>
-<button class="icon-button" id="theme" aria-label="Theme" aria-pressed="false">☾</button></div></header>
-<div class="page-content">
-<div class="page-heading"><div><div class="eyebrow"><span></span> CONFIGURATION SECURITY</div><h1 id="page-title"></h1><p id="subtitle"></p></div>
-<div class="row" id="export-box"><select id="format" aria-label="Format"><option>JSON</option><option>SARIF</option><option>HTML</option><option>PDF</option></select>
-<button id="export" class="button secondary" disabled>↓ <span data-i="Экспорт|Export|Exportieren">Экспорт</span></button></div></div>
-<div id="error" class="error" role="alert" hidden></div>
-<section id="workspace" class="view">
-<section class="metrics">
-<div class="metric"><div class="metric-caption"><span data-i="Всего находок|Total findings|Alle Befunde">Всего находок</span></div><div class="metric-bottom"><div class="metric-value" id="total">—</div><small id="metric-note">—</small></div></div>
-<div class="metric"><div class="metric-caption"><i class="severity-dot high"></i><span data-i="Высокий риск|High risk|Hohes Risiko">Высокий риск</span></div><div class="metric-bottom"><div class="metric-value" id="high">—</div><small><span data-i="В первую очередь|Review first|Zuerst prüfen">В первую очередь</span></small></div></div>
-<div class="metric"><div class="metric-caption"><i class="severity-dot medium"></i><span data-i="Средний риск|Medium risk|Mittleres Risiko">Средний риск</span></div><div class="metric-bottom"><div class="metric-value" id="medium">—</div><small><span data-i="Низкий|Low|Niedrig">Низкий</span> <b id="low">—</b></small></div></div>
-<div class="metric"><div class="metric-caption"><i class="severity-dot low"></i><span data-i="Проверено правил|Rules checked|Geprüfte Regeln">Проверено правил</span></div><div class="metric-bottom"><div class="metric-value" id="enabled">—</div><small id="domain-note">—</small></div></div>
-</section>
-<div class="workspace-caption"><span><span class="status-dot" id="analysis-dot"></span><span id="analysis-status" role="status"></span></span><span><span data-i="01 Конфигурация → 02 Результаты → 03 Ручная проверка|01 Configuration → 02 Results → 03 Review|01 Konfiguration → 02 Ergebnisse → 03 Prüfung">01 Конфигурация → 02 Результаты → 03 Ручная проверка</span></span></div>
-<div class="work-grid" id="work-grid">
-<section class="panel editor-panel">
-<div class="panel-heading"><div><h2><span class="section-number">01</span><span data-i="Конфигурация|Configuration|Konfiguration">Конфигурация</span></h2><p><span data-i="Вставьте текст или перетащите до 20 файлов одного типа|Paste text or drop up to 20 files of one type|Text einfügen oder bis zu 20 gleichartige Dateien ablegen">Вставьте текст или перетащите до 20 файлов одного типа</span></p></div><button type="button" class="icon-button" id="expand-editor" aria-label="Expand" aria-pressed="false">⤢</button></div>
-<form id="analysis-form">
-<div class="domain-row"><div class="domain-field"><label class="field-label" for="domain"><span data-i="Тип конфигурации|Format|Format">Тип конфигурации</span></label><select id="domain"></select></div><a class="domain-rules" id="domain-rules" href="#catalog"></a></div>
-<div class="row" id="tabs"></div>
-<div class="editor-shell" id="drop-zone">
-<div class="editor-toolbar"><span class="editor-file"><span class="file-icon">⌘</span><span id="filename">compose.yaml</span></span><div><button type="button" class="text-button" id="sample"><span data-i="Пример|Example|Beispiel">Пример</span></button><span class="toolbar-separator"></span><button type="button" class="text-button" id="upload">↑ <span data-i="Открыть файл|Open files|Dateien öffnen">Открыть файл</span></button></div></div>
-<div class="code-editor"><div id="line-numbers" class="line-numbers" aria-hidden="true"></div><div class="code"><pre id="highlight" aria-hidden="true"></pre><textarea id="configuration" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Configuration" required></textarea></div></div>
-<div class="drop-overlay"><span data-i="Открыть файлы|Open files|Dateien öffnen">Открыть файлы</span></div>
-<div class="editor-statusbar"><span id="line-count"></span><span id="cursor-position"></span><span>UTF-8</span></div>
-</div>
-<input type="file" id="file-input" hidden multiple>
-<div class="editor-meta"><span>UTF-8 · 1 MB / <span data-i="файл|file|Datei">файл</span></span><button type="button" class="text-button" id="clear"><span data-i="Очистить|Clear|Leeren">Очистить</span></button></div>
-<div id="undo-note" class="undo-note" hidden><span data-i="Текст заменён|Text replaced|Text ersetzt">Текст заменён</span> <button class="text-button" type="button" id="undo"><span data-i="Отменить|Undo|Rückgängig">Отменить</span></button></div>
-<div id="save-line" class="row" hidden><label><input id="save" type="checkbox"><span data-i="Сохранить отчёт|Save report|Bericht speichern">Сохранить отчёт</span></label><input id="project" class="field" maxlength="80" list="project-list" value="Local" aria-label="Project"><datalist id="project-list"></datalist></div>
-<button class="button primary" id="analyze" type="submit"><span>⌕</span><span data-i="Проверить конфигурацию|Analyze configuration|Konfiguration prüfen">Проверить конфигурацию</span><kbd>Ctrl ↵</kbd></button>
-<p class="privacy-note"><span data-i="Текст остаётся в памяти локального сервера во время проверки.|Configuration is processed in memory on the local server.|Lokale Analyse im Arbeitsspeicher.">Текст остаётся в памяти локального сервера во время проверки.</span></p>
-</form>
-</section>
-<section class="panel results-panel" id="results-panel">
-<div class="panel-heading"><div><h2><span class="section-number">02</span><span data-i="Результаты анализа|Analysis results|Ergebnisse">Результаты анализа</span> <span class="count-badge" id="results-count">0</span></h2><p id="result-subtitle">—</p></div><span class="result-state" id="result-state"></span></div>
-<div id="stale-note" class="stale-note" hidden><span data-i="Изменены файлы или правила. Результат устарел.|Files or rules changed. Results are stale.|Dateien oder Regeln geändert. Ergebnis veraltet.">Изменены файлы или правила. Результат устарел.</span><button class="text-button" id="reanalyze"><span data-i="Проверить снова|Run again|Erneut prüfen">Проверить снова</span> →</button></div>
-<div class="result-tools"><div class="filter-group" id="filters"></div><input class="field" type="search" id="search" aria-label="Search"></div>
-<div class="results-summary"><span id="visible-count" role="status"></span><select id="sort" aria-label="Sort"><option value="severity" data-i="По риску|By severity|Nach Risiko"></option><option value="line" data-i="По строке|By line|Nach Zeile"></option></select></div>
-<div id="results"></div>
-<div class="results-footnote">ⓘ <span data-i="Отсутствие находок не гарантирует безопасность. Проверяйте охват правил.|No findings does not guarantee safety. Check rule coverage.|Keine Befunde garantieren keine Sicherheit. Regelumfang prüfen.">Отсутствие находок не гарантирует безопасность. Проверяйте охват правил.</span></div>
-</section></div>
-</section>
-<section class="view" id="overview" hidden><div id="overview-content"></div></section>
-<section class="view" id="projects" hidden><div class="row"><input class="field" id="new-project" maxlength="80" aria-label="Project name"><button id="create-project" class="button secondary"><span data-i="Начать проверку проекта|Start project review|Projektprüfung starten">Начать проверку проекта</span></button></div><div id="projects-content"></div></section>
-<section class="view" id="history" hidden><div class="row"><select id="project-filter" aria-label="Project"></select><button class="text-button" id="refresh"><span data-i="Обновить|Refresh|Aktualisieren">Обновить</span></button></div><div id="history-content"></div></section>
-<section class="view" id="compare" hidden>
-<div class="panel box"><h2><span data-i="Сравнить отчёты|Compare reports|Berichte vergleichen">Сравнить отчёты</span></h2><p><span data-i="Выберите две проверки одного проекта с одинаковыми файлами и правилами.|Select two runs with the same project, files and rules.|Zwei Läufe mit gleichem Projekt, Dateien und Regeln auswählen.">Выберите две проверки одного проекта с одинаковыми файлами и правилами.</span></p>
-<div class="row"><select id="before" aria-label="Before"></select> → <select id="after" aria-label="After"></select><button class="button secondary" id="compare-run"><span data-i="Сравнить|Compare|Vergleichen">Сравнить</span></button></div>
-<div id="comparison"></div></div>
-<div class="panel box"><h2>Diff</h2><p><span data-i="Вставьте две версии текста. Сравнение не сохраняется.|Paste two versions. Diff is never stored.|Zwei Versionen einfügen. Vergleich wird nicht gespeichert.">Вставьте две версии текста. Сравнение не сохраняется.</span></p>
-<div class="diff-grid"><textarea id="left" aria-label="Old" spellcheck="false"></textarea><textarea id="right" aria-label="New" spellcheck="false"></textarea></div>
-<div class="row"><button id="copy-current" class="text-button"><span data-i="Взять из редактора|Use editor text|Aus Editor übernehmen">Взять из редактора</span></button><button class="button secondary" id="show-diff"><span data-i="Показать изменения|Show diff|Änderungen zeigen">Показать изменения</span></button></div><pre id="diff"></pre></div>
-</section>
-<section class="view panel catalog" id="catalog" hidden><div class="catalog-tools"><select id="catalog-domain" aria-label="Format"></select><input id="catalog-search" type="search" class="field" aria-label="Search rules"><span id="catalog-count"></span><button class="text-button" id="reset-rules"><span data-i="Включить все|Enable all|Alle aktivieren">Включить все</span></button></div><div class="rules-list" id="rules"></div></section>
-<section class="view" id="lab" hidden><div class="panel box" id="benchmark-panel">
-<h2><span data-i="Бенчмарк|Benchmark|Benchmark">Бенчмарк</span></h2>
-<p><span data-i="Сравните правила с готовыми прогнозами в формате predictions.json. До пяти файлов. При отсутствии прогнозов запускаются только правила.|Compare rules with up to five predictions.json files. With no files, run only rules.|Regeln mit bis zu fünf predictions.json-Dateien vergleichen. Ohne Dateien laufen nur die Regeln.">Сравните правила с готовыми прогнозами в формате predictions.json. До пяти файлов. При отсутствии прогнозов запускаются только правила.</span></p>
-<div class="row"><select id="split" aria-label="Dataset">
-<option value="development" data-i="Разработка|Development|Entwicklung"></option>
-<option value="holdout" data-i="Отдельная выборка|Holdout|Separater Testsatz"></option>
-<option value="control" data-i="Контрольные|Controls|Kontrollfälle"></option>
-<option value="regression" data-i="Регрессия|Regression|Regression"></option>
-<option value="all" data-i="Все|All|Alle"></option>
-</select><input id="prediction-files" type="file" multiple accept=".json">
-<button id="score" class="button secondary"><span data-i="Оценить|Evaluate|Auswerten">Оценить</span></button>
-<button id="bench-export" class="text-button" hidden>↓ JSON</button></div>
-<div id="metrics"></div>
-</div>
-<div class="panel box">
-<h2><span data-i="Проверка с ИИ|AI review|KI-Prüfung">Проверка с ИИ</span></h2>
-<p><span data-i="Проверяется активный файл. Во внешнюю модель передаются только категории настроек из предпросмотра. Значения и имена скрыты, но структура может быть чувствительной.|Review the active file. Only previewed categories are shared. Names and custom values are hidden, but structure may still be sensitive.|Prüft die aktive Datei. Nur die angezeigten Kategorien werden übertragen. Namen und freie Werte bleiben verborgen, Strukturen können sensibel sein.">Проверяется активный файл. Во внешнюю модель передаются только категории настроек из предпросмотра. Значения и имена скрыты, но структура может быть чувствительной.</span></p>
-<div class="row"><select id="mode" aria-label="Mode"><option value="standard" data-i="Только правила|Rules only|Nur Regeln"></option><option value="assist" data-i="ИИ-помощник|AI assistant|KI-Assistent"></option><option value="compare" data-i="Сравнить модели|Compare models|Modelle vergleichen"></option></select>
-<span id="active-file"></span></div>
-<p id="models-hint"></p><div id="models" class="row"></div>
-<div class="row"><button id="preview" class="button secondary"><span data-i="Подготовить проверку|Prepare review|Prüfung vorbereiten">Подготовить проверку</span></button><a class="text-button" href="#workspace">← <span data-i="Редактор|Editor|Editor">Редактор</span></a></div>
-<div id="previews"></div>
-<div id="confirmation" hidden><label><input id="consent" type="checkbox"><span data-i="Разрешаю передачу показанных данных выбранным моделям и возможные расходы API.|I approve sending the preview to these models and any API fees.|Ich bestätige die Übermittlung der Vorschau an diese Modelle und mögliche API-Kosten.">Разрешаю передачу показанных данных выбранным моделям и возможные расходы API.</span></label>
-<button class="button primary" id="send" disabled><span data-i="Отправить|Send|Senden">Отправить</span></button></div>
-<div id="ai-results" role="status"></div>
-</div>
-<div class="panel box"><h2><span data-i="Предложение изменений|Suggested edits|Änderungsvorschlag">Предложение изменений</span></h2>
-<p><span data-i="Локальные шаблоны для поддерживаемых строк. Проверьте Diff и совместимость. Файл на диске не изменится.|Local templates for supported lines. Review diff and compatibility. Disk files stay unchanged.|Lokale Vorlagen für unterstützte Zeilen. Änderungen und Kompatibilität prüfen. Die Datei bleibt unverändert.">Локальные шаблоны для поддерживаемых строк. Проверьте Diff и совместимость. Файл на диске не изменится.</span></p>
-<button id="proposal" class="button secondary"><span data-i="Подготовить Diff|Preview diff|Diff anzeigen">Подготовить Diff</span></button><pre id="patch"></pre>
-<button id="accept" class="button secondary" hidden><span data-i="Принять в редактор|Accept in editor|In Editor übernehmen">Принять в редактор</span></button></div>
-</section>
-<section class="view" id="settings" hidden><div class="panel box"><h2>Ollama · API</h2><p><span data-i="Модели разрешаются при запуске. Для облака нужны --cloud-model и AUDITOR_API_KEY на сервере.|Allow models at startup. Cloud needs --cloud-model and AUDITOR_API_KEY on the server.|Modelle beim Start freigeben. Cloud benötigt --cloud-model und AUDITOR_API_KEY auf dem Server."></span></p><code>da-config-dashboard --ollama-model llama3.2:latest</code></div><div class="panel box"><h2><span data-i="Рабочее пространство|Workspace|Arbeitsbereich">Рабочее пространство</span></h2><p><span data-i="Выбрать язык и переключить тему можно вверху любой страницы. Правила включаются в каталоге.|Use the top bar for language and theme. Manage checks in the catalog.|Sprache und Design oben wählen. Prüfungen im Katalog verwalten.">Выбрать язык и переключить тему можно вверху любой страницы. Правила включаются в каталоге.</span></p><a class="text-button" href="#catalog"><span data-i="Открыть каталог|Open catalog|Zum Katalog">Открыть каталог</span> ↗</a></div>
-<div class="panel box"><h2>SQLite</h2><p id="storage-hint"></p><code>da-config-dashboard --history audits.sqlite3</code><p><span data-i="В отчёте сохраняются имена файлов и сервисов, номера строк и находки. Текст файлов не сохраняется.|Reports contain file and service names, line numbers and findings. File contents are never stored.|Berichte enthalten Datei- und Dienstnamen, Zeilen und Befunde. Dateiinhalte werden nicht gespeichert.">В отчёте сохраняются имена файлов и сервисов, номера строк и находки. Текст файлов не сохраняется.</span></p></div></section>
-</div></main><section id="print" hidden></section>
-</body></html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Config Auditor</title>
+    <link rel="stylesheet" href="/dashboard.css" />
+    <script src="/dashboard.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#configuration"
+      ><span data-i="К редактору|Skip to editor|Zum Editor"
+        >К редактору</span
+      ></a
+    >
+    <aside class="sidebar">
+      <a class="brand" href="#workspace"
+        ><span class="brand-mark">{<span>✓</span>}</span
+        ><span
+          >config<span class="brand-light">auditor</span
+          ><small>CONFIGURATION REVIEW</small></span
+        ></a
+      >
+      <div class="nav-label">
+        <span data-i="РАБОЧЕЕ ПРОСТРАНСТВО|WORKSPACE|ARBEITSBEREICH"
+          >РАБОЧЕЕ ПРОСТРАНСТВО</span
+        >
+      </div>
+      <nav></nav>
+      <div class="sidebar-note">
+        <strong
+          ><span data-i="Проверка вручную|Manual review|Manuelle Prüfung"
+            >Проверка вручную</span
+          ></strong
+        >
+        <p>
+          <span
+            data-i="Изучите рекомендации и протестируйте изменения перед применением.|Review recommendations and test changes before use.|Hinweise prüfen und Änderungen vorab testen."
+            >Изучите рекомендации и протестируйте изменения перед
+            применением.</span
+          >
+        </p>
+        <span class="small-tag"
+          ><span data-i="БЕЗ АВТОПРАВОК|ADVISORY ONLY|NUR HINWEISE"
+            >БЕЗ АВТОПРАВОК</span
+          ></span
+        >
+      </div>
+      <div class="sidebar-footer" role="status">
+        <span class="status-dot" id="connection-dot"></span
+        ><span id="connection">…</span><span class="version">v1.0</span>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="breadcrumb">
+          Config Auditor <span>/</span><strong id="current"></strong>
+        </div>
+        <div class="row">
+          <select id="language" aria-label="Language">
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+          </select>
+          <button
+            class="icon-button"
+            id="theme"
+            aria-label="Theme"
+            aria-pressed="false"
+          >
+            ☾
+          </button>
+        </div>
+      </header>
+      <div class="page-content">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow"><span></span> CONFIGURATION SECURITY</div>
+            <h1 id="page-title"></h1>
+            <p id="subtitle"></p>
+          </div>
+          <div class="row" id="export-box">
+            <select id="format" aria-label="Format">
+              <option>JSON</option>
+              <option>SARIF</option>
+              <option>HTML</option>
+              <option>PDF</option>
+            </select>
+            <button id="export" class="button secondary" disabled>
+              ↓ <span data-i="Экспорт|Export|Exportieren">Экспорт</span>
+            </button>
+          </div>
+        </div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <section id="workspace" class="view">
+          <section class="metrics">
+            <div class="metric">
+              <div class="metric-caption">
+                <span data-i="Всего находок|Total findings|Alle Befunde"
+                  >Всего находок</span
+                >
+              </div>
+              <div class="metric-bottom">
+                <div class="metric-value" id="total">—</div>
+                <small id="metric-note">—</small>
+              </div>
+            </div>
+            <div class="metric">
+              <div class="metric-caption">
+                <i class="severity-dot high"></i
+                ><span data-i="Высокий риск|High risk|Hohes Risiko"
+                  >Высокий риск</span
+                >
+              </div>
+              <div class="metric-bottom">
+                <div class="metric-value" id="high">—</div>
+                <small
+                  ><span data-i="В первую очередь|Review first|Zuerst prüfen"
+                    >В первую очередь</span
+                  ></small
+                >
+              </div>
+            </div>
+            <div class="metric">
+              <div class="metric-caption">
+                <i class="severity-dot medium"></i
+                ><span data-i="Средний риск|Medium risk|Mittleres Risiko"
+                  >Средний риск</span
+                >
+              </div>
+              <div class="metric-bottom">
+                <div class="metric-value" id="medium">—</div>
+                <small
+                  ><span data-i="Низкий|Low|Niedrig">Низкий</span>
+                  <b id="low">—</b></small
+                >
+              </div>
+            </div>
+            <div class="metric">
+              <div class="metric-caption">
+                <i class="severity-dot low"></i
+                ><span data-i="Проверено правил|Rules checked|Geprüfte Regeln"
+                  >Проверено правил</span
+                >
+              </div>
+              <div class="metric-bottom">
+                <div class="metric-value" id="enabled">—</div>
+                <small id="domain-note">—</small>
+              </div>
+            </div>
+          </section>
+          <div class="workspace-caption">
+            <span
+              ><span class="status-dot" id="analysis-dot"></span
+              ><span id="analysis-status" role="status"></span></span
+            ><span
+              ><span
+                data-i="01 Конфигурация → 02 Результаты → 03 Ручная проверка|01 Configuration → 02 Results → 03 Review|01 Konfiguration → 02 Ergebnisse → 03 Prüfung"
+                >01 Конфигурация → 02 Результаты → 03 Ручная проверка</span
+              ></span
+            >
+          </div>
+          <div class="work-grid" id="work-grid">
+            <section class="panel editor-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>
+                    <span class="section-number">01</span
+                    ><span data-i="Конфигурация|Configuration|Konfiguration"
+                      >Конфигурация</span
+                    >
+                  </h2>
+                  <p>
+                    <span
+                      data-i="Вставьте текст или перетащите до 20 файлов одного типа|Paste text or drop up to 20 files of one type|Text einfügen oder bis zu 20 gleichartige Dateien ablegen"
+                      >Вставьте текст или перетащите до 20 файлов одного
+                      типа</span
+                    >
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="icon-button"
+                  id="expand-editor"
+                  aria-label="Expand"
+                  aria-pressed="false"
+                >
+                  ⤢
+                </button>
+              </div>
+              <form id="analysis-form">
+                <div class="domain-row">
+                  <div class="domain-field">
+                    <label class="field-label" for="domain"
+                      ><span data-i="Тип конфигурации|Format|Format"
+                        >Тип конфигурации</span
+                      ></label
+                    ><select id="domain"></select>
+                  </div>
+                  <a class="domain-rules" id="domain-rules" href="#catalog"></a>
+                </div>
+                <div class="row" id="tabs"></div>
+                <div class="editor-shell" id="drop-zone">
+                  <div class="editor-toolbar">
+                    <span class="editor-file"
+                      ><span class="file-icon">⌘</span
+                      ><span id="filename">compose.yaml</span></span
+                    >
+                    <div>
+                      <button type="button" class="text-button" id="sample">
+                        <span data-i="Пример|Example|Beispiel"
+                          >Пример</span
+                        ></button
+                      ><span class="toolbar-separator"></span
+                      ><button type="button" class="text-button" id="upload">
+                        ↑
+                        <span data-i="Открыть файл|Open files|Dateien öffnen"
+                          >Открыть файл</span
+                        >
+                      </button>
+                    </div>
+                  </div>
+                  <div class="code-editor">
+                    <div
+                      id="line-numbers"
+                      class="line-numbers"
+                      aria-hidden="true"
+                    ></div>
+                    <div class="code">
+                      <pre id="highlight" aria-hidden="true"></pre>
+                      <textarea
+                        id="configuration"
+                        spellcheck="false"
+                        autocapitalize="off"
+                        autocomplete="off"
+                        wrap="off"
+                        aria-label="Configuration"
+                        required
+                      ></textarea>
+                    </div>
+                  </div>
+                  <div class="drop-overlay">
+                    <span data-i="Открыть файлы|Open files|Dateien öffnen"
+                      >Открыть файлы</span
+                    >
+                  </div>
+                  <div class="editor-statusbar">
+                    <span id="line-count"></span
+                    ><span id="cursor-position"></span><span>UTF-8</span>
+                  </div>
+                </div>
+                <input type="file" id="file-input" hidden multiple />
+                <div class="editor-meta">
+                  <span
+                    >UTF-8 · 1 MB /
+                    <span data-i="файл|file|Datei">файл</span></span
+                  ><button type="button" class="text-button" id="clear">
+                    <span data-i="Очистить|Clear|Leeren">Очистить</span>
+                  </button>
+                </div>
+                <div id="undo-note" class="undo-note" hidden>
+                  <span data-i="Текст заменён|Text replaced|Text ersetzt"
+                    >Текст заменён</span
+                  >
+                  <button class="text-button" type="button" id="undo">
+                    <span data-i="Отменить|Undo|Rückgängig">Отменить</span>
+                  </button>
+                </div>
+                <div id="save-line" class="row" hidden>
+                  <label
+                    ><input id="save" type="checkbox" /><span
+                      data-i="Сохранить отчёт|Save report|Bericht speichern"
+                      >Сохранить отчёт</span
+                    ></label
+                  ><input
+                    id="project"
+                    class="field"
+                    maxlength="80"
+                    list="project-list"
+                    value="Local"
+                    aria-label="Project"
+                  /><datalist id="project-list"></datalist>
+                </div>
+                <button class="button primary" id="analyze" type="submit">
+                  <span>⌕</span
+                  ><span
+                    data-i="Проверить конфигурацию|Analyze configuration|Konfiguration prüfen"
+                    >Проверить конфигурацию</span
+                  ><kbd>Ctrl ↵</kbd>
+                </button>
+                <p class="privacy-note">
+                  <span
+                    data-i="Текст остаётся в памяти локального сервера во время проверки.|Configuration is processed in memory on the local server.|Lokale Analyse im Arbeitsspeicher."
+                    >Текст остаётся в памяти локального сервера во время
+                    проверки.</span
+                  >
+                </p>
+              </form>
+            </section>
+            <section class="panel results-panel" id="results-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>
+                    <span class="section-number">02</span
+                    ><span
+                      data-i="Результаты анализа|Analysis results|Ergebnisse"
+                      >Результаты анализа</span
+                    >
+                    <span class="count-badge" id="results-count">0</span>
+                  </h2>
+                  <p id="result-subtitle">—</p>
+                </div>
+                <span class="result-state" id="result-state"></span>
+              </div>
+              <div id="stale-note" class="stale-note" hidden>
+                <span
+                  data-i="Изменены файлы или правила. Результат устарел.|Files or rules changed. Results are stale.|Dateien oder Regeln geändert. Ergebnis veraltet."
+                  >Изменены файлы или правила. Результат устарел.</span
+                ><button class="text-button" id="reanalyze">
+                  <span data-i="Проверить снова|Run again|Erneut prüfen"
+                    >Проверить снова</span
+                  >
+                  →
+                </button>
+              </div>
+              <div class="result-tools">
+                <div class="filter-group" id="filters"></div>
+                <input
+                  class="field"
+                  type="search"
+                  id="search"
+                  aria-label="Search"
+                />
+              </div>
+              <div class="results-summary">
+                <span id="visible-count" role="status"></span
+                ><select id="sort" aria-label="Sort">
+                  <option
+                    value="severity"
+                    data-i="По риску|By severity|Nach Risiko"
+                  ></option>
+                  <option
+                    value="line"
+                    data-i="По строке|By line|Nach Zeile"
+                  ></option>
+                </select>
+              </div>
+              <div id="results"></div>
+              <div class="results-footnote">
+                ⓘ
+                <span
+                  data-i="Отсутствие находок не гарантирует безопасность. Проверяйте охват правил.|No findings does not guarantee safety. Check rule coverage.|Keine Befunde garantieren keine Sicherheit. Regelumfang prüfen."
+                  >Отсутствие находок не гарантирует безопасность. Проверяйте
+                  охват правил.</span
+                >
+              </div>
+            </section>
+          </div>
+        </section>
+        <section class="view" id="overview" hidden>
+          <div id="overview-content"></div>
+        </section>
+        <section class="view" id="projects" hidden>
+          <div class="row">
+            <input
+              class="field"
+              id="new-project"
+              maxlength="80"
+              aria-label="Project name"
+            /><button id="create-project" class="button secondary">
+              <span
+                data-i="Начать проверку проекта|Start project review|Projektprüfung starten"
+                >Начать проверку проекта</span
+              >
+            </button>
+          </div>
+          <div id="projects-content"></div>
+        </section>
+        <section class="view" id="history" hidden>
+          <div class="row">
+            <select id="project-filter" aria-label="Project"></select
+            ><button class="text-button" id="refresh">
+              <span data-i="Обновить|Refresh|Aktualisieren">Обновить</span>
+            </button>
+          </div>
+          <div id="history-content"></div>
+        </section>
+        <section class="view" id="compare" hidden>
+          <div class="panel box">
+            <h2>
+              <span
+                data-i="Сравнить отчёты|Compare reports|Berichte vergleichen"
+                >Сравнить отчёты</span
+              >
+            </h2>
+            <p>
+              <span
+                data-i="Выберите две проверки одного проекта с одинаковыми файлами и правилами.|Select two runs with the same project, files and rules.|Zwei Läufe mit gleichem Projekt, Dateien und Regeln auswählen."
+                >Выберите две проверки одного проекта с одинаковыми файлами и
+                правилами.</span
+              >
+            </p>
+            <div class="row">
+              <select id="before" aria-label="Before"></select>
+              →
+              <select id="after" aria-label="After"></select
+              ><button class="button secondary" id="compare-run">
+                <span data-i="Сравнить|Compare|Vergleichen">Сравнить</span>
+              </button>
+            </div>
+            <div id="comparison"></div>
+          </div>
+          <div class="panel box">
+            <h2>Diff</h2>
+            <p>
+              <span
+                data-i="Вставьте две версии текста. Сравнение не сохраняется.|Paste two versions. Diff is never stored.|Zwei Versionen einfügen. Vergleich wird nicht gespeichert."
+                >Вставьте две версии текста. Сравнение не сохраняется.</span
+              >
+            </p>
+            <div class="diff-grid">
+              <textarea id="left" aria-label="Old" spellcheck="false"></textarea
+              ><textarea
+                id="right"
+                aria-label="New"
+                spellcheck="false"
+              ></textarea>
+            </div>
+            <div class="row">
+              <button id="copy-current" class="text-button">
+                <span
+                  data-i="Взять из редактора|Use editor text|Aus Editor übernehmen"
+                  >Взять из редактора</span
+                ></button
+              ><button class="button secondary" id="show-diff">
+                <span data-i="Показать изменения|Show diff|Änderungen zeigen"
+                  >Показать изменения</span
+                >
+              </button>
+            </div>
+            <pre id="diff"></pre>
+          </div>
+        </section>
+        <section class="view panel catalog" id="catalog" hidden>
+          <div class="catalog-tools">
+            <select id="catalog-domain" aria-label="Format"></select
+            ><input
+              id="catalog-search"
+              type="search"
+              class="field"
+              aria-label="Search rules"
+            /><span id="catalog-count"></span
+            ><button class="text-button" id="reset-rules">
+              <span data-i="Включить все|Enable all|Alle aktivieren"
+                >Включить все</span
+              >
+            </button>
+          </div>
+          <div class="rules-list" id="rules"></div>
+        </section>
+        <section class="view" id="lab" hidden>
+          <div class="panel box" id="benchmark-panel">
+            <h2><span data-i="Бенчмарк|Benchmark|Benchmark">Бенчмарк</span></h2>
+            <p>
+              <span
+                data-i="Сравните правила с готовыми прогнозами в формате predictions.json. До пяти файлов. При отсутствии прогнозов запускаются только правила.|Compare rules with up to five predictions.json files. With no files, run only rules.|Regeln mit bis zu fünf predictions.json-Dateien vergleichen. Ohne Dateien laufen nur die Regeln."
+                >Сравните правила с готовыми прогнозами в формате
+                predictions.json. До пяти файлов. При отсутствии прогнозов
+                запускаются только правила.</span
+              >
+            </p>
+            <div class="row">
+              <select id="split" aria-label="Dataset">
+                <option
+                  value="development"
+                  data-i="Разработка|Development|Entwicklung"
+                ></option>
+                <option
+                  value="holdout"
+                  data-i="Отдельная выборка|Holdout|Separater Testsatz"
+                ></option>
+                <option
+                  value="control"
+                  data-i="Контрольные|Controls|Kontrollfälle"
+                ></option>
+                <option
+                  value="regression"
+                  data-i="Регрессия|Regression|Regression"
+                ></option>
+                <option value="all" data-i="Все|All|Alle"></option></select
+              ><input
+                id="prediction-files"
+                type="file"
+                multiple
+                accept=".json"
+              />
+              <button id="score" class="button secondary">
+                <span data-i="Оценить|Evaluate|Auswerten">Оценить</span>
+              </button>
+              <button id="bench-export" class="text-button" hidden>
+                ↓ JSON
+              </button>
+            </div>
+            <div id="metrics"></div>
+          </div>
+          <div class="panel box">
+            <h2>
+              <span data-i="Проверка с ИИ|AI review|KI-Prüfung"
+                >Проверка с ИИ</span
+              >
+            </h2>
+            <p>
+              <span
+                data-i="Проверяется активный файл. Во внешнюю модель передаются только категории настроек из предпросмотра. Значения и имена скрыты, но структура может быть чувствительной.|Review the active file. Only previewed categories are shared. Names and custom values are hidden, but structure may still be sensitive.|Prüft die aktive Datei. Nur die angezeigten Kategorien werden übertragen. Namen und freie Werte bleiben verborgen, Strukturen können sensibel sein."
+                >Проверяется активный файл. Во внешнюю модель передаются только
+                категории настроек из предпросмотра. Значения и имена скрыты, но
+                структура может быть чувствительной.</span
+              >
+            </p>
+            <div class="row">
+              <select id="mode" aria-label="Mode">
+                <option
+                  value="standard"
+                  data-i="Только правила|Rules only|Nur Regeln"
+                ></option>
+                <option
+                  value="assist"
+                  data-i="ИИ-помощник|AI assistant|KI-Assistent"
+                ></option>
+                <option
+                  value="compare"
+                  data-i="Сравнить модели|Compare models|Modelle vergleichen"
+                ></option>
+              </select>
+              <span id="active-file"></span>
+            </div>
+            <p id="models-hint"></p>
+            <div id="models" class="row"></div>
+            <div class="row">
+              <button id="preview" class="button secondary">
+                <span
+                  data-i="Подготовить проверку|Prepare review|Prüfung vorbereiten"
+                  >Подготовить проверку</span
+                ></button
+              ><a class="text-button" href="#workspace"
+                >← <span data-i="Редактор|Editor|Editor">Редактор</span></a
+              >
+            </div>
+            <div id="previews"></div>
+            <div id="confirmation" hidden>
+              <label
+                ><input id="consent" type="checkbox" /><span
+                  data-i="Разрешаю передачу показанных данных выбранным моделям и возможные расходы API.|I approve sending the preview to these models and any API fees.|Ich bestätige die Übermittlung der Vorschau an diese Modelle und mögliche API-Kosten."
+                  >Разрешаю передачу показанных данных выбранным моделям и
+                  возможные расходы API.</span
+                ></label
+              >
+              <button class="button primary" id="send" disabled>
+                <span data-i="Отправить|Send|Senden">Отправить</span>
+              </button>
+            </div>
+            <div id="ai-results" role="status"></div>
+          </div>
+          <div class="panel box">
+            <h2>
+              <span
+                data-i="Предложение изменений|Suggested edits|Änderungsvorschlag"
+                >Предложение изменений</span
+              >
+            </h2>
+            <p>
+              <span
+                data-i="Локальные шаблоны для поддерживаемых строк. Проверьте Diff и совместимость. Файл на диске не изменится.|Local templates for supported lines. Review diff and compatibility. Disk files stay unchanged.|Lokale Vorlagen für unterstützte Zeilen. Änderungen und Kompatibilität prüfen. Die Datei bleibt unverändert."
+                >Локальные шаблоны для поддерживаемых строк. Проверьте Diff и
+                совместимость. Файл на диске не изменится.</span
+              >
+            </p>
+            <button id="proposal" class="button secondary">
+              <span data-i="Подготовить Diff|Preview diff|Diff anzeigen"
+                >Подготовить Diff</span
+              >
+            </button>
+            <pre id="patch"></pre>
+            <button id="accept" class="button secondary" hidden>
+              <span
+                data-i="Принять в редактор|Accept in editor|In Editor übernehmen"
+                >Принять в редактор</span
+              >
+            </button>
+          </div>
+        </section>
+        <section class="view" id="settings" hidden>
+          <div class="panel box">
+            <h2>Ollama · API</h2>
+            <p>
+              <span
+                data-i="Модели разрешаются при запуске. Для облака нужны --cloud-model и AUDITOR_API_KEY на сервере.|Allow models at startup. Cloud needs --cloud-model and AUDITOR_API_KEY on the server.|Modelle beim Start freigeben. Cloud benötigt --cloud-model und AUDITOR_API_KEY auf dem Server."
+              ></span>
+            </p>
+            <code>da-config-dashboard --ollama-model llama3.2:latest</code>
+          </div>
+          <div class="panel box">
+            <h2>
+              <span data-i="Рабочее пространство|Workspace|Arbeitsbereich"
+                >Рабочее пространство</span
+              >
+            </h2>
+            <p>
+              <span
+                data-i="Выбрать язык и переключить тему можно вверху любой страницы. Правила включаются в каталоге.|Use the top bar for language and theme. Manage checks in the catalog.|Sprache und Design oben wählen. Prüfungen im Katalog verwalten."
+                >Выбрать язык и переключить тему можно вверху любой страницы.
+                Правила включаются в каталоге.</span
+              >
+            </p>
+            <a class="text-button" href="#catalog"
+              ><span data-i="Открыть каталог|Open catalog|Zum Katalog"
+                >Открыть каталог</span
+              >
+              ↗</a
+            >
+          </div>
+          <div class="panel box">
+            <h2>SQLite</h2>
+            <p id="storage-hint"></p>
+            <code>da-config-dashboard --history audits.sqlite3</code>
+            <p>
+              <span
+                data-i="В отчёте сохраняются имена файлов и сервисов, номера строк и находки. Текст файлов не сохраняется.|Reports contain file and service names, line numbers and findings. File contents are never stored.|Berichte enthalten Datei- und Dienstnamen, Zeilen und Befunde. Dateiinhalte werden nicht gespeichert."
+                >В отчёте сохраняются имена файлов и сервисов, номера строк и
+                находки. Текст файлов не сохраняется.</span
+              >
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <section id="print" hidden></section>
+  </body>
+</html>

@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+from itertools import islice
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
-from .engine import AnalysisError as AnalysisError, findings as match_findings, parse
-from .rules import RULESET_VERSION, DOMAINS as DOMAINS, rules_for_domain
+from .engine import AnalysisError as AnalysisError
+from .engine import findings as match_findings
+from .engine import parse
+from .rules import DOMAINS as DOMAINS
+from .rules import RULESET_VERSION, rules_for_domain
 
 MAX_CONFIG_BYTES = 1_000_000
 MAX_SCAN_FILES = 1_000
@@ -32,9 +37,7 @@ def _resolve_rules(domain: str, selected_rules: Sequence[str] | None) -> tuple[s
         raise AnalysisError(f"duplicate rule IDs: {', '.join(duplicates)}")
     unknown = sorted(set(selected_rules) - set(available))
     if unknown:
-        raise AnalysisError(
-            f"rules are not available for domain {domain}: {', '.join(unknown)}"
-        )
+        raise AnalysisError(f"rules are not available for domain {domain}: {', '.join(unknown)}")
     return tuple(sorted(selected_rules))
 
 
@@ -99,7 +102,7 @@ def scan_directory(
             raise AnalysisError("scan root must not be a symbolic link")
         resolved_root = root.resolve(strict=True)
         candidates = sorted(
-            (path for path in root.glob(pattern) if path.is_file()),
+            islice((path for path in root.glob(pattern) if path.is_file()), max_files + 1),
             key=lambda path: path.as_posix(),
         )
     except AnalysisError:
@@ -109,7 +112,7 @@ def scan_directory(
 
     if len(candidates) > max_files:
         raise AnalysisError(
-            f"pattern matched {len(candidates)} files, exceeding max_files={max_files}"
+            f"pattern matched at least {len(candidates)} files, exceeding max_files={max_files}"
         )
 
     reports: list[dict[str, Any]] = []

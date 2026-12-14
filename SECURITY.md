@@ -6,7 +6,7 @@ Please report suspected vulnerabilities privately to the repository owner throug
 
 ## Scope
 
-The repository is an early research MVP. Supported releases and response-time guarantees are not yet established. Reports about unsafe benchmark content, dependency risk, validation bypasses, or accidental sensitive data are welcome.
+The 1.0 release is intended for local, advisory reviews. It has no user authentication or public deployment profile. Protect local history, review every projected model request and never commit API keys, SQLite files or private reports. Reports about unsafe benchmark content, dependency risk, validation bypasses, or accidental sensitive data are welcome.
 
 ## Safe use
 

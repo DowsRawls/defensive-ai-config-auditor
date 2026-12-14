@@ -69,33 +69,39 @@ JSON findings include sorted, deduplicated one-based source line numbers. SARIF 
 
 ## Reviewed suppressions
 
-Both commands accept `--suppressions path/to/suppressions.json`. Each entry identifies an exact output `file` and `finding_id`, and requires a non-empty review reason plus an ISO `expires_on` date. See `examples/suppressions.json`.
+Both commands accept `--suppressions path/to/suppressions.json`. Each entry identifies an exact output `file`, `finding_id` and any reported `target`, and requires a non-empty review reason plus an ISO `expires_on` date. See `examples/suppressions.json`.
 
 Suppressed findings remain in JSON and SARIF output with their justification and expiry; they are excluded only from `--fail-on`. Expired entries remain active findings, while the report marks the expired exception. The summary also exposes configured, applied, expired, and unmatched entry counts. This keeps exceptions reviewable and prevents an old waiver from silently hiding risk.
 
 ## Baseline comparison
 
-Pass a previous JSON analyzer report with `--baseline previous-report.json`. Current findings are marked `new` or `unchanged`, and the report lists baseline findings that are now resolved. Identity uses domain, exact output file, and finding ID; line movement alone does not create a new finding. The command rejects a different domain, report type, scan pattern, or single-file target instead of comparing unrelated scopes.
+Pass a previous JSON analyzer report with `--baseline previous-report.json`. Current findings are marked `new` or `unchanged`, and the report lists baseline findings that are now resolved. Identity uses domain, exact output file, finding ID and target; line movement alone does not create a new finding. The command rejects a different domain, report type, scan pattern, or single-file target instead of comparing unrelated scopes.
 
 When a baseline is present, `--fail-on` applies only to new, unsuppressed findings. This lets CI adopt the auditor without accepting new risk while existing findings are remediated. The baseline is bounded to 10 MB and 10,000 findings, parsed as data only, and never modifies either configuration.
 
-## Initial rule set
+## Rule catalog and scope
 
-| Domain | Finding ID | Condition |
-| --- | --- | --- |
-| Docker | `privileged-container` | A service explicitly enables privileged mode |
-| Docker | `writable-docker-socket` | The Docker socket is mounted without read-only mode |
-| Docker | `root-user-default` | A service uses root or has no explicit user |
-| Docker | `writable-root-filesystem` | A service does not explicitly enable a read-only root filesystem |
-| Nginx | `legacy-tls-protocols` | An active `ssl_protocols` directive enables TLS 1.0 or 1.1 |
-| Nginx | `directory-listing-enabled` | An active directive enables `autoindex` |
-| Linux | `root-password-ssh-login` | Direct root login and password authentication are both enabled |
+| Domain | Count | Input |
+| --- | ---: | --- |
+| docker | 15 | One Compose document with a services mapping |
+| nginx | 15 | Directives and nested blocks |
+| linux | 10 | OpenSSH daemon settings, scoped by Match |
+| systemd | 10 | A system unit containing a Service section |
+| permissions | 10 | YAML metadata describing a regular configuration file, with three or four octal mode digits |
+| kubernetes | 3 | One Pod, Deployment, StatefulSet, DaemonSet, Job or ReplicaSet |
+| dockerfile | 3 | Final stage instructions |
+| postgresql | 3 | Explicit postgresql.conf settings |
+| redis | 3 | Explicit redis.conf settings |
 
-Comments are excluded from Nginx and SSH matching. Docker Compose input is parsed with PyYAML safe loading, and source positions come from safe YAML node marks. Output evidence is limited to service names, matched directive names, and line numbers; the analyzer does not echo the full configuration.
+Run `da-config-audit rules` for descriptions, applicability conditions, recommendations, links and translations. These are review policies. A finding can be justified by operational requirements. Each entry links to its reference material, including [Compose](https://docs.docker.com/reference/compose-file/services/), [Nginx](https://nginx.org/en/docs/http/ngx_http_core_module.html), [OpenSSH](https://man.openbsd.org/sshd_config), [systemd](https://man7.org/linux/man-pages/man5/systemd.exec.5.html) and [file permissions](https://man7.org/linux/man-pages/man1/chmod.1.html).
 
-## Limitations
+To add an equality check for an existing parsed field, edit a version-controlled JSON pack in `src/defensive_ai_config_auditor/policies/`. Define a stable ID, severity, field, comma-separated match tokens, three titles and recommendations. Packs are read from the installed package only. Equality checks compare normalized field values or directive tokens. Complex @ conditions need a reviewed predicate in engine.py. Update RULESET_VERSION, paired benchmark fixtures, catalog counts, documentation and tests. Restart the dashboard after installation.
 
-The rules inspect only the supplied file. They do not resolve Nginx includes, Docker image metadata, Compose overrides, systemd defaults, or SSH configuration precedence. Missing context can change risk, and every finding requires human review. The remediation text is advisory and is never applied automatically.
+## Limitations and migration
+
+Only supplied text is analyzed. There is no filesystem inspection of paths in a configuration, expansion of includes, image inspection, interpolation, effective systemd/SSH configuration or cluster query. The parsers support common excerpts rather than full native grammars. The Nginx upload review is a heuristic for proxied location names containing upload. A missing explicit value is a prompt to inspect defaults and inheritance. Block identities can change if repeated identical blocks are reordered. Verify native syntax independently.
+
+Version 2 reports include report_version, ruleset_version, enabled_rules and optional per-finding target. Baselines with explicit incompatible versions or severity settings are rejected. Regenerate baselines after upgrading from the initial seven-rule release. Old unversioned reports can only match the same identity. Copy the target from an actual report into the matching suppression. Omitting target matches only unscoped findings. A file with an analysis error contributes unknown findings instead of resolved ones. A file removed from the selected set is considered removed. HTML export uses `--format html`. PDF uses the dashboard print dialog.
 
 ## Finding summary
 

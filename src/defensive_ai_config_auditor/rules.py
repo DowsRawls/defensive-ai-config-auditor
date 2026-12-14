@@ -1,4 +1,5 @@
 """Versioned, declarative policies shipped with the application."""
+
 from __future__ import annotations
 
 import json
@@ -6,7 +7,17 @@ from pathlib import Path
 from typing import Any
 
 RULESET_VERSION = 2
-DOMAINS = ("docker", "nginx", "linux", "systemd", "permissions", "kubernetes", "dockerfile", "postgresql", "redis")
+DOMAINS = (
+    "docker",
+    "nginx",
+    "linux",
+    "systemd",
+    "permissions",
+    "kubernetes",
+    "dockerfile",
+    "postgresql",
+    "redis",
+)
 CONDITIONS = {
     "@socket": "A Docker socket bind source lacks read-only mode",
     "@root": "The user is omitted, root or UID 0",
@@ -53,5 +64,9 @@ def rules_for_domain(domain: str) -> tuple[str, ...]:
 
 def rules_report() -> dict[str, Any]:
     rules = sorted(_RULES.values(), key=lambda rule: (rule["domain"], rule["id"]))
-    return {"ruleset_version": RULESET_VERSION, "rules_count": len(rules),
-            "rules": [r.copy() for r in rules], "advisory_only": True}
+    return {
+        "ruleset_version": RULESET_VERSION,
+        "rules_count": len(rules),
+        "rules": [r.copy() for r in rules],
+        "advisory_only": True,
+    }

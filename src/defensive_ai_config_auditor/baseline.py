@@ -100,6 +100,8 @@ def apply_baseline(
     for version in ("report_version", "ruleset_version"):
         if version in baseline and baseline[version] != report.get(version):
             raise BaselineError(f"incompatible baseline {version}")
+    if report.get("severity_overrides", {}) != baseline.get("severity_overrides", {}):
+        raise BaselineError("baseline severity settings differ")
     if _rule_scope(report) != _rule_scope(baseline):
         raise BaselineError("baseline enabled rule set does not match the current report")
 

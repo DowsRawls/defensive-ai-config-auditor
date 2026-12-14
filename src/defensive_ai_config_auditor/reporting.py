@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 SEVERITY_ORDER = {"low": 1, "medium": 2, "high": 3}
@@ -33,8 +34,7 @@ def summarize_report(report: dict[str, Any]) -> dict[str, Any]:
     findings = [finding for _, _, finding in iter_report_findings(report)]
     active = [finding for finding in findings if "suppression" not in finding]
     eligible = [
-        finding for finding in active
-        if "baseline" not in report or finding.get("baseline_state") == "new"
+        finding for finding in active if "baseline" not in report or finding.get("baseline_state") == "new"
     ]
     return {
         "total": len(findings),
@@ -128,9 +128,7 @@ def to_sarif(report: dict[str, Any]) -> dict[str, Any]:
                     "justification": str(suppression.get("reason", "Reviewed exception")),
                 }
             ]
-            results[-1]["properties"]["suppression_expires_on"] = str(
-                suppression.get("expires_on", "")
-            )
+            results[-1]["properties"]["suppression_expires_on"] = str(suppression.get("expires_on", ""))
         baseline_state = finding.get("baseline_state")
         if baseline_state in {"new", "unchanged"}:
             results[-1]["baselineState"] = baseline_state
@@ -177,8 +175,7 @@ def to_sarif(report: dict[str, Any]) -> dict[str, Any]:
 def _terminal_text(value: Any) -> str:
     """Escape control characters so input cannot inject terminal commands or lines."""
     return "".join(
-        char if char.isprintable() else char.encode("unicode_escape").decode("ascii")
-        for char in str(value)
+        char if char.isprintable() else char.encode("unicode_escape").decode("ascii") for char in str(value)
     )
 
 
@@ -189,9 +186,8 @@ def to_text(report: dict[str, Any]) -> str:
         f"Domain: {_terminal_text(report.get('domain', 'unknown'))}",
         f"Findings: {summary['total']} | Active: {summary['active']} | Suppressed: {summary['suppressed']}",
         "Severity: " + ", ".join(f"{key}={value}" for key, value in summary["by_severity"].items()),
-        "Policy eligible: " + ", ".join(
-            f"{key}={value}" for key, value in summary["policy_eligible_by_severity"].items()
-        ),
+        "Policy eligible: "
+        + ", ".join(f"{key}={value}" for key, value in summary["policy_eligible_by_severity"].items()),
     ]
     if "reports" in report:
         lines.append(
@@ -203,15 +199,17 @@ def to_text(report: dict[str, Any]) -> str:
             status += ", " + _terminal_text(finding["baseline_state"])
         locations = ",".join(str(line) for line in finding.get("lines", []))
         location = _terminal_text(filename) + (":" + _terminal_text(locations) if locations else "")
-        lines.extend([
-            "",
-            f"[{_terminal_text(finding.get('severity', 'unknown')).upper()}] "
-            f"{_terminal_text(finding.get('id', 'unknown'))} ({status})",
-            f"  File: {location}",
-            *([f"  Target: {_terminal_text(finding['target'])}"] if finding.get("target") else []),
-            f"  Evidence: {_terminal_text(finding.get('evidence', ''))}",
-            f"  Remediation: {_terminal_text(finding.get('remediation', 'Human review required.'))}",
-        ])
+        lines.extend(
+            [
+                "",
+                f"[{_terminal_text(finding.get('severity', 'unknown')).upper()}] "
+                f"{_terminal_text(finding.get('id', 'unknown'))} ({status})",
+                f"  File: {location}",
+                *([f"  Target: {_terminal_text(finding['target'])}"] if finding.get("target") else []),
+                f"  Evidence: {_terminal_text(finding.get('evidence', ''))}",
+                f"  Remediation: {_terminal_text(finding.get('remediation', 'Human review required.'))}",
+            ]
+        )
         for key, label in (("suppression", "Exception"), ("expired_suppression", "Expired exception")):
             metadata = finding.get(key)
             if isinstance(metadata, dict):
@@ -227,11 +225,12 @@ def to_text(report: dict[str, Any]) -> str:
             f"resolved={baseline['resolved_findings_count']}"
         )
         for item in baseline.get("unknown_findings", []):
-            lines.append(f"  Unknown: {_terminal_text(item['file'])} [{_terminal_text(item['finding_id'])}]")
+            lines.append(
+                f"  Unknown: {_terminal_text(item['file'])} [{_terminal_text(item['finding_id'])}]"
+            )
         for item in baseline.get("resolved_findings", []):
             lines.append(
-                f"  Resolved: {_terminal_text(item['file'])} "
-                f"[{_terminal_text(item['finding_id'])}]"
+                f"  Resolved: {_terminal_text(item['file'])} [{_terminal_text(item['finding_id'])}]"
             )
     for error in report.get("errors", []):
         lines.append(
@@ -241,13 +240,14 @@ def to_text(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def to_html(report: dict[str,Any]) -> str:
+def to_html(report: dict[str, Any]) -> str:
     """Portable report without scripts, remote assets or configuration bodies."""
     from html import escape
+
     text = escape(to_text(report))
     return f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Config Auditor · {escape(str(report.get('domain','')))}</title>
+<title>Config Auditor · {escape(str(report.get("domain", "")))}</title>
 <style>body{{max-width:980px;margin:3rem auto;padding:0 2rem;color:#20343a;font:16px system-ui}}
 h1{{color:#147d71}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}}
 @media print{{body{{margin:0;padding:0}}}}</style>

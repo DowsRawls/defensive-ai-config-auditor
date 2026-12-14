@@ -14,30 +14,41 @@ from defensive_ai_config_auditor.suppressions import (
 def _report():
     return {
         "domain": "nginx",
-        "reports": [{
-            "file": "nginx/public.conf",
-            "domain": "nginx",
-            "findings": [{
-                "id": "directory-listing-enabled",
-                "severity": "medium",
-                "evidence": "active directive: autoindex on;",
-                "remediation": "Disable autoindex.",
-                "lines": [3],
-            }],
-        }],
+        "reports": [
+            {
+                "file": "nginx/public.conf",
+                "domain": "nginx",
+                "findings": [
+                    {
+                        "id": "directory-listing-enabled",
+                        "severity": "medium",
+                        "evidence": "active directive: autoindex on;",
+                        "remediation": "Disable autoindex.",
+                        "lines": [3],
+                    }
+                ],
+            }
+        ],
     }
 
 
 def _write_suppressions(path, expires_on):
-    path.write_text(json.dumps({
-        "version": 1,
-        "suppressions": [{
-            "finding_id": "directory-listing-enabled",
-            "file": "nginx/public.conf",
-            "reason": "Reviewed public mirror",
-            "expires_on": expires_on,
-        }],
-    }), encoding="utf-8")
+    path.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "suppressions": [
+                    {
+                        "finding_id": "directory-listing-enabled",
+                        "file": "nginx/public.conf",
+                        "reason": "Reviewed public mirror",
+                        "expires_on": expires_on,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
 
 
 def test_active_suppression_is_visible_and_skipped_by_policy(tmp_path):
@@ -66,10 +77,13 @@ def test_expired_suppression_does_not_disable_policy(tmp_path):
     assert meets_failure_threshold(report, "medium") is True
 
 
-@pytest.mark.parametrize("document", [
-    {"version": 1, "suppressions": [{"finding_id": "x"}]},
-    {"version": 2, "suppressions": []},
-])
+@pytest.mark.parametrize(
+    "document",
+    [
+        {"version": 1, "suppressions": [{"finding_id": "x"}]},
+        {"version": 2, "suppressions": []},
+    ],
+)
 def test_malformed_suppression_file_is_rejected(tmp_path, document):
     path = tmp_path / "suppressions.json"
     path.write_text(json.dumps(document), encoding="utf-8")

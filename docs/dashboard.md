@@ -4,59 +4,30 @@
 
 [← Project instructions](../README.md)
 
-The local dashboard reviews Docker Compose, Nginx and SSH configuration text using the existing deterministic rules. The interface, rule descriptions and guidance are in Russian; rule identifiers, analyzer evidence and downloaded JSON retain the original wording. No model is called and no changes are applied.
+## Start
 
-## Start locally
-
-Python 3.11 or later is required. From the repository root:
+Install the project as described in the README. Choose one command below. Open [the local dashboard](http://127.0.0.1:8080). Use Ctrl+C to stop the Python process. Docker binds to loopback. Keep the service local because it has no authentication.
 
 ```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS / Linux: source .venv/bin/activate
-python -m pip install -e ".[dev]"
 da-config-dashboard
-```
-
-Open [the dashboard](http://127.0.0.1:8080). Stop it with Ctrl+C. You can also run `python -m defensive_ai_config_auditor.dashboard`. To select another local port, use `da-config-dashboard --port 8081`.
-
-## Start with Docker
-
-```bash
+da-config-dashboard --history audits.sqlite3 --ollama-model llama3.2:latest --ollama-model qwen3:8b
 docker compose up --build -d dashboard
-docker compose ps dashboard
-docker compose stop dashboard
 ```
 
-Open [the dashboard](http://127.0.0.1:8080). The service runs as a non-root user with a read-only filesystem and publishes port 8080 on the loopback interface only. The health check calls `GET /api/health`. Docker Desktop must be running with its Linux engine accessible.
+Run Python and Ollama on the same host with preinstalled local models. The default container and Python launcher use rules only, without persistence.
 
-## Review a configuration
+## Workflow
 
-1. Select Docker Compose, Nginx or Linux · SSH. Linux support here is limited to the SSH rules in the catalog.
-2. Paste configuration text, choose **Открыть файл** (open file), drop one file onto the editor, or load **Пример** (sample). Samples are demonstrative input, not actual system or benchmark results. Opening a file does not automatically select its type or run analysis. The editor shows line numbers and cursor position; its header button expands it to full width. Clear or replace nonempty text with an **Отменить** (undo) option until you manually edit the text or change its type.
-3. Click **Проверить конфигурацию** (analyze), or press **Ctrl+Enter** (**⌘+Enter** on macOS) inside the form. The summary counts findings and enabled rules for the last successful check. Results show the filename, time and request duration.
-4. Filter by high or medium severity, or search identifiers, descriptions, evidence, recommendations and line numbers. Sort by risk or source line; the visible count reflects active filters. Click a line number to select and scroll to the source line. Expand **Рекомендация по исправлению** for remediation guidance.
-5. Choose **Экспорт JSON** to download the current report. If you edit the text, type or filename, previous results are marked as stale and export is disabled until a new check succeeds.
+1. Select the language and theme in the header. Select one of nine formats. Use YAML with `mode: "0640"` for Linux file permissions, sshd_config for SSH or a [Service] section for systemd. Paste, open an example or drop 1–20 distinct UTF-8 files of one format. Each file must be nonempty, free of NULs and at most 1,000,000 bytes. The entire JSON request is limited to 6,004,096 bytes.
+2. Toggle rules and adjust session severity in the catalog. A dot marks the default. Enable all resets overrides. Run with Ctrl+Enter or ⌘+Enter. Search, filter or sort the results. Click a line to highlight it. Recheck after editing before export or navigation. Reports from storage have no editor links.
+3. Export the entire report as JSON, SARIF or portable HTML. PDF opens the browser print dialog. Select Save as PDF. Reports may contain sensitive file and service names.
+4. Start with `--history` and check Save report before a run. A project appears after the first save. SQLite stores reports without input text. Protect the file and remove individual records from History. Overview shows the last 20 saved runs and the severity distribution for the current report.
+5. Compare two reports from one project with the same files, rules and severity settings. The earlier run must be complete. Failed files remain unknown. Text diff accepts two versions up to 100,000 characters each and 10,000 line breaks combined. No diff is persisted.
 
-Inputs must be UTF-8 and at most 1,000,000 bytes. Empty files and files containing null bytes are rejected. Empty text, invalid Docker YAML and mismatched request types produce an error; a previous successful result remains visible. A banner identifies stale results, disabling source links and export until another check succeeds. The rule catalog can be filtered by domain; expand a rule for its description and recommendation. Failed catalog loading has a retry button.
+## AI lab
 
-## Data and limitations
+Rules-only mode does not contact a model. Assistant mode includes matched rules. Comparison sends the same projected settings independently without rule results. Review the exact message preview before confirming. Only recognized keys, value categories, presence information and policy conditions are included. Configuration structure can still be sensitive. Confidence is self-reported. See [model setup](models.md) for cloud opt-in and costs.
 
-Submitted text is sent to the dashboard server, processed in memory and not saved or logged by the application. The page uses no third-party fonts, scripts or analytics. The current report and previous text for undo are kept only in page memory; a reload clears them. Downloaded JSON includes filenames, evidence and recommendations and can contain sensitive configuration details.
+Local templates suggest changes to supported lines. Review the diff and confirm before replacing text in the editor. Re-run checks and test in isolation. Disk files are unchanged. Reloading clears in-page data.
 
-This is a local development and review service without authentication, TLS or a public deployment configuration. Keep the default loopback binding. The optional `--host` flag is intended for isolated container networking. This service provides single-configuration analysis; directory scans, suppressions, baselines and SARIF export remain available through the CLI. Zero findings do not establish that a configuration is secure. Review and test every proposed change yourself.
-
-## API and verification
-
-- `GET /api/health`: service status and advisory-only flag.
-- `GET /api/rules`: complete versioned rule catalog.
-- `POST /api/analyze`: JSON with `text`, `domain` (`docker`, `nginx` or `linux`) and optional `filename` (display label, not a server filesystem path).
-
-```bash
-python -m pytest
-# Reproducible container test service:
-docker compose run --rm --build test
-```
-
-See [analyzer reference](analyzer.md) and [testing guide](testing.md) for CLI policies and the Python compatibility matrix.
+Compare rule performance with up to five predictions.json files matching the selected split. Download the comparison as JSON. Missing measurements appear as dashes. See [methodology](methodology.md).
