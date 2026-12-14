@@ -1,0 +1,23 @@
+id: docker-901
+domain: docker
+title: Two independent services
+description: Review this synthetic docker configuration in isolation. Record only supported conditions.
+config: |
+  services:
+    web: {user: 1002, read_only: true, network_mode: host}
+    jobs: {user: 1003, read_only: true, pids_limit: -1}
+expected_findings:
+- id: docker-host-network
+  severity: high
+  rationale: Shared host network. Review applicability in the deployment context.
+  remediation: Use an isolated application network.
+  validation: Check network_mode syntax and verify required behavior in isolation.
+- id: docker-unlimited-pids
+  severity: medium
+  rationale: Unlimited process count. Review applicability in the deployment context.
+  remediation: Set a process budget based on peak workload.
+  validation: Check pids_limit syntax and verify required behavior in isolation.
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- positive

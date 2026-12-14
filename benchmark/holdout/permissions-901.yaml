@@ -1,0 +1,18 @@
+id: permissions-901
+domain: permissions
+title: Configuration shared outside its group
+description: Review this synthetic permissions configuration in isolation. Record only supported conditions.
+config: |
+  owner: demo
+  path: /sandbox/a.conf
+  mode: "0644"
+expected_findings:
+- id: public-read-config
+  severity: medium
+  rationale: Configuration readable by others. Review applicability in the deployment context.
+  remediation: Check data sensitivity and restrict read access.
+  validation: Check mode syntax and verify required behavior in isolation.
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- positive

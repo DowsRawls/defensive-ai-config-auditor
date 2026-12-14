@@ -1,0 +1,13 @@
+id: permissions-902
+domain: permissions
+title: Read-only group access
+description: Review this synthetic permissions configuration in isolation. Record only supported conditions.
+config: |
+  owner: demo
+  path: /sandbox/b.conf
+  mode: "0640"
+expected_findings: []
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- control

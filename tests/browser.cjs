@@ -32,6 +32,8 @@ const {createInterface}=require('node:readline');
     await shot('workspace');
     await nav('lab');await click('preview');
     await page.waitForSelector('#previews code');
+    await click('score');await page.waitForSelector('#metrics table');
+    await shot('lab');
     await click('proposal');await page.waitForSelector('#patch .plus');
     page.once('dialog',dialog=>dialog.accept());
     await click('accept');

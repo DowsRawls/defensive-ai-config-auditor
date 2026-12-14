@@ -1,0 +1,24 @@
+id: kubernetes-901
+domain: kubernetes
+title: Host settings in workload template
+description: Review this synthetic kubernetes configuration in isolation. Record only supported conditions.
+config: |
+  kind: Deployment
+  spec:
+    template:
+      spec: {hostIPC: true, hostPID: true, containers: [{name: app, image: demo}]}
+expected_findings:
+- id: pod-host-pid
+  severity: high
+  rationale: Pod shares host processes. Review applicability in the deployment context.
+  remediation: Avoid sharing the host process namespace.
+  validation: Check hostPID syntax and verify required behavior in isolation.
+- id: pod-host-ipc
+  severity: high
+  rationale: Pod shares host IPC. Review applicability in the deployment context.
+  remediation: Keep pod IPC separate.
+  validation: Check hostIPC syntax and verify required behavior in isolation.
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- positive

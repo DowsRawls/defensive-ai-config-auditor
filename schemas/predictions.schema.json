@@ -6,16 +6,63 @@
   "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["case_id", "finding_ids"],
+    "required": [
+      "case_id",
+      "finding_ids"
+    ],
     "properties": {
-      "case_id": {"type": "string", "pattern": "^[a-z]+-[0-9]{3}$"},
+      "case_id": {
+        "type": "string",
+        "pattern": "^[a-z]+-[0-9]{3}$"
+      },
       "finding_ids": {
         "type": "array",
-        "items": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
         "uniqueItems": true
       },
-      "remediation_valid": {"type": ["boolean", "null"]},
-      "notes": {"type": "string"}
+      "remediation_valid": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "notes": {
+        "type": "string"
+      },
+      "decision": {
+        "enum": [
+          "review",
+          "insufficient_context",
+          "error"
+        ]
+      },
+      "confidence": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "duration_ms": {
+        "type": "number",
+        "minimum": 0
+      },
+      "cost_usd": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "input_tokens": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "output_tokens": {
+        "type": "integer",
+        "minimum": 0
+      }
     }
   }
 }

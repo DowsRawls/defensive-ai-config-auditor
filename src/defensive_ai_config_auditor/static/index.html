@@ -70,7 +70,20 @@
 <div class="row"><button id="copy-current" class="text-button"><span data-i="Взять из редактора|Use editor text|Aus Editor übernehmen">Взять из редактора</span></button><button class="button secondary" id="show-diff"><span data-i="Показать изменения|Show diff|Änderungen zeigen">Показать изменения</span></button></div><pre id="diff"></pre></div>
 </section>
 <section class="view panel catalog" id="catalog" hidden><div class="catalog-tools"><select id="catalog-domain" aria-label="Format"></select><input id="catalog-search" type="search" class="field" aria-label="Search rules"><span id="catalog-count"></span><button class="text-button" id="reset-rules"><span data-i="Включить все|Enable all|Alle aktivieren">Включить все</span></button></div><div class="rules-list" id="rules"></div></section>
-<section class="view" id="lab" hidden>
+<section class="view" id="lab" hidden><div class="panel box" id="benchmark-panel">
+<h2><span data-i="Бенчмарк|Benchmark|Benchmark">Бенчмарк</span></h2>
+<p><span data-i="Сравните правила с готовыми прогнозами в формате predictions.json. До пяти файлов. При отсутствии прогнозов запускаются только правила.|Compare rules with up to five predictions.json files. With no files, run only rules.|Regeln mit bis zu fünf predictions.json-Dateien vergleichen. Ohne Dateien laufen nur die Regeln.">Сравните правила с готовыми прогнозами в формате predictions.json. До пяти файлов. При отсутствии прогнозов запускаются только правила.</span></p>
+<div class="row"><select id="split" aria-label="Dataset">
+<option value="development" data-i="Разработка|Development|Entwicklung"></option>
+<option value="holdout" data-i="Отдельная выборка|Holdout|Separater Testsatz"></option>
+<option value="control" data-i="Контрольные|Controls|Kontrollfälle"></option>
+<option value="regression" data-i="Регрессия|Regression|Regression"></option>
+<option value="all" data-i="Все|All|Alle"></option>
+</select><input id="prediction-files" type="file" multiple accept=".json">
+<button id="score" class="button secondary"><span data-i="Оценить|Evaluate|Auswerten">Оценить</span></button>
+<button id="bench-export" class="text-button" hidden>↓ JSON</button></div>
+<div id="metrics"></div>
+</div>
 <div class="panel box">
 <h2><span data-i="Проверка с ИИ|AI review|KI-Prüfung">Проверка с ИИ</span></h2>
 <p><span data-i="Проверяется активный файл. Во внешнюю модель передаются только категории настроек из предпросмотра. Значения и имена скрыты, но структура может быть чувствительной.|Review the active file. Only previewed categories are shared. Names and custom values are hidden, but structure may still be sensitive.|Prüft die aktive Datei. Nur die angezeigten Kategorien werden übertragen. Namen und freie Werte bleiben verborgen, Strukturen können sensibel sein.">Проверяется активный файл. Во внешнюю модель передаются только категории настроек из предпросмотра. Значения и имена скрыты, но структура может быть чувствительной.</span></p>

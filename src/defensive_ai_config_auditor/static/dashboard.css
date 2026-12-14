@@ -412,3 +412,10 @@ body > :not(#print) {display:none!important}
 #lab .primary[hidden] {display:none}
 #lab pre {background:var(--bg);padding:12px}
 #lab pre:empty {display:none}
+
+#prediction-files {width:220px;max-width:100%;font-size:11px}
+#metrics {overflow:auto}
+#metrics table {min-width:100%;border-collapse:collapse;font:11px/1.5 Consolas,monospace;text-align:right}
+#metrics td,#metrics th {padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+#metrics th,#metrics tr:has(+tr) td:first-child {color:var(--accent)}
+#metrics tbody tr:nth-child(odd) {background:var(--bg)}

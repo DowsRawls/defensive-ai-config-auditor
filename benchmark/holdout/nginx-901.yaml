@@ -1,0 +1,21 @@
+id: nginx-901
+domain: nginx
+title: Multiple directives in a compact block
+description: Review this synthetic nginx configuration in isolation. Record only supported conditions.
+config: |
+  server { server_tokens on; location /assets { autoindex on; } }
+expected_findings:
+- id: nginx-server-version
+  severity: low
+  rationale: Version disclosure enabled. Review applicability in the deployment context.
+  remediation: Consider disabling version disclosure.
+  validation: Check server_tokens syntax and verify required behavior in isolation.
+- id: directory-listing-enabled
+  severity: medium
+  rationale: Directory listing enabled. Review applicability in the deployment context.
+  remediation: Disable autoindex unless intentionally publishing a listing.
+  validation: Check autoindex syntax and verify required behavior in isolation.
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- positive

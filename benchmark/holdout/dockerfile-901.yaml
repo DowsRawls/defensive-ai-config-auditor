@@ -1,0 +1,19 @@
+id: dockerfile-901
+domain: dockerfile
+title: Last stage user overrides builder
+description: Review this synthetic dockerfile configuration in isolation. Record only supported conditions.
+config: |
+  FROM example/build:1 AS build
+  USER worker
+  FROM example/app:1
+  USER 0:2000
+expected_findings:
+- id: image-root
+  severity: medium
+  rationale: Final stage explicitly uses root. Review applicability in the deployment context.
+  remediation: Set a verified non-root account in the final stage.
+  validation: Check USER syntax and verify required behavior in isolation.
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- positive

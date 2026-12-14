@@ -1,0 +1,12 @@
+id: nginx-902
+domain: nginx
+title: Inherited size policy with a comment
+description: Review this synthetic nginx configuration in isolation. Record only supported conditions.
+config: |
+  http { client_max_body_size 3m; server { location /upload { # autoindex on;
+  proxy_pass http://app; } } }
+expected_findings: []
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- control

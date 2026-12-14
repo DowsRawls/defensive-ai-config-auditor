@@ -1,0 +1,12 @@
+id: postgresql-902
+domain: postgresql
+title: Named client protocol lower bound
+description: Review this synthetic postgresql configuration in isolation. Record only supported conditions.
+config: |
+  ssl = on
+  ssl_min_protocol_version = 'TLSv1.3'
+expected_findings: []
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- control

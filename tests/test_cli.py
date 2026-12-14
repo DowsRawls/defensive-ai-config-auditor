@@ -10,7 +10,7 @@ def test_validate_cli():
         capture_output=True, text=True, check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Validated 156 cases" in result.stdout
+    assert "Validated 174 cases" in result.stdout
 
 
 def test_evaluate_cli_rejects_unknown_case(tmp_path):

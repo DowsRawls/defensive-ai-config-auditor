@@ -1,0 +1,23 @@
+id: linux-901
+domain: linux
+title: Mixed case settings
+description: Review this synthetic linux configuration in isolation. Record only supported conditions.
+config: |
+  PermitRootLogin yes
+  PasswordAuthentication YES
+  LoginGraceTime 0
+expected_findings:
+- id: root-password-ssh-login
+  severity: high
+  rationale: SSH root login with passwords enabled. Review applicability in the deployment context.
+  remediation: Confirm recovery access, then restrict direct root login.
+  validation: Check permitrootlogin syntax and verify required behavior in isolation.
+- id: ssh-unlimited-grace
+  severity: medium
+  rationale: No login time limit. Review applicability in the deployment context.
+  remediation: Set a bounded login grace time.
+  validation: Check logingracetime syntax and verify required behavior in isolation.
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- positive

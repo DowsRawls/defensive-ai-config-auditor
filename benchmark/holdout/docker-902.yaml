@@ -1,0 +1,13 @@
+id: docker-902
+domain: docker
+title: Inherited defaults with explicit user
+description: Review this synthetic docker configuration in isolation. Record only supported conditions.
+config: |
+  x-core: &core {read_only: true, user: "2001:2001"}
+  services:
+    worker: {<<: *core, cap_drop: [ALL]}
+expected_findings: []
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- control

@@ -1,0 +1,14 @@
+id: systemd-902
+domain: systemd
+title: Dynamically allocated identity
+description: Review this synthetic systemd configuration in isolation. Record only supported conditions.
+config: |
+  [Service]
+  ExecStart=/opt/demo
+  DynamicUser=yes
+  PrivateTmp=yes
+expected_findings: []
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- control

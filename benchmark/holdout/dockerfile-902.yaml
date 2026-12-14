@@ -1,0 +1,14 @@
+id: dockerfile-902
+domain: dockerfile
+title: Separate runtime stage
+description: Review this synthetic dockerfile configuration in isolation. Record only supported conditions.
+config: |
+  FROM example/build:latest AS build
+  USER root
+  FROM example/runtime:2
+  USER app
+expected_findings: []
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- control

@@ -1,0 +1,27 @@
+id: systemd-901
+domain: systemd
+title: Explicit service identity and isolation
+description: Review this synthetic systemd configuration in isolation. Record only supported conditions.
+config: |
+  [Unit]
+  Description=Example
+  [Service]
+  User=worker
+  ExecStart=/opt/demo
+  PrivateTmp=false
+  NoNewPrivileges=0
+expected_findings:
+- id: unit-shared-tmp
+  severity: medium
+  rationale: Shared temporary directory. Review applicability in the deployment context.
+  remediation: Use private temporary paths unless sharing is required.
+  validation: Check PrivateTmp syntax and verify required behavior in isolation.
+- id: unit-new-privileges
+  severity: high
+  rationale: Privilege restriction explicitly disabled. Review applicability in the deployment context.
+  remediation: Test the service with NoNewPrivileges enabled.
+  validation: Check NoNewPrivileges syntax and verify required behavior in isolation.
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- positive

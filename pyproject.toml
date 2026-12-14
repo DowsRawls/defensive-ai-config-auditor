@@ -21,3 +21,7 @@ da-config-dashboard = "defensive_ai_config_auditor.dashboard:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas" = "defensive_ai_config_auditor/schemas"
+"benchmark" = "defensive_ai_config_auditor/benchmark"

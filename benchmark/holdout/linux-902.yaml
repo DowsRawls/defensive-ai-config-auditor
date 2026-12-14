@@ -1,0 +1,14 @@
+id: linux-902
+domain: linux
+title: Two distinct scopes
+description: Review this synthetic linux configuration in isolation. Record only supported conditions.
+config: |
+  PermitRootLogin no
+  PasswordAuthentication yes
+  Match User demo
+      PasswordAuthentication no
+expected_findings: []
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- control

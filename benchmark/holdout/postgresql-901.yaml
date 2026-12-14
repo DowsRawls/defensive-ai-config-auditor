@@ -1,0 +1,22 @@
+id: postgresql-901
+domain: postgresql
+title: Multiple explicit server parameters
+description: Review this synthetic postgresql configuration in isolation. Record only supported conditions.
+config: |
+  ssl=off  # local test
+  password_encryption = 'md5'
+expected_findings:
+- id: postgres-no-tls
+  severity: high
+  rationale: TLS explicitly disabled. Review applicability in the deployment context.
+  remediation: Check connection scope and enable TLS for remote clients.
+  validation: Check ssl syntax and verify required behavior in isolation.
+- id: postgres-legacy-password
+  severity: medium
+  rationale: Legacy password storage setting. Review applicability in the deployment context.
+  remediation: Plan migration to SCRAM with client compatibility testing.
+  validation: Check password_encryption syntax and verify required behavior in isolation.
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- positive

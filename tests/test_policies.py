@@ -6,7 +6,7 @@ from defensive_ai_config_auditor.analyzer import analyze_text
 from defensive_ai_config_auditor.evaluator import load_cases
 from defensive_ai_config_auditor.rules import rules_report
 
-CASES = load_cases(Path(__file__).parents[1] / "benchmark")
+CASES = [c for c in load_cases(Path(__file__).parents[1] / "benchmark") if "holdout" not in c.get("tags", [])]
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])

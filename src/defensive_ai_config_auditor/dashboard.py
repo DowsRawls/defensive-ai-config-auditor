@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .assistant import prepare, run_review, proposal
+from .benchmarking import dashboard_benchmark
 from .workspace import History, analyze_batch
 from .baseline import _validate_report
 from .reporting import to_sarif, to_html
@@ -55,6 +56,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._json(404, {"error": "Ресурс не найден."})
 
     def _post(self, payload: dict[str,Any]) -> object:
+        if self.path == "/api/benchmark":
+            return dashboard_benchmark(payload)
         history = self.history
         if self.path == "/api/preview":
             return prepare(payload,self.models)
@@ -101,23 +104,38 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return history.compare(payload["before"],payload["id"])
         raise ValueError("invalid operation")
 
+    def _reject(self,status:int,reason:str) -> None:
+        # Windows can reset a connection when a rejected POST body is still queued.
+        # Drain only a bounded chunk without trusting the declared length.
+        self.close_connection=True
+        self.connection.settimeout(0.05)
+        try:
+            self.rfile.read1(65536)
+        except OSError:
+            pass
+        self._json(status,{"error":reason})
+
     def do_POST(self) -> None:
         if self.path not in {"/api/analyze","/api/batch","/api/export","/api/diff",
-                             "/api/preview","/api/review","/api/proposal","/api/load","/api/history","/api/delete","/api/compare"}:
-            self._json(404, {"error":"not found"})
+                             "/api/benchmark","/api/preview","/api/review","/api/proposal","/api/load","/api/history","/api/delete","/api/compare"}:
+            self._reject(404,"not found")
             return
         origin = self.headers.get("Origin")
         host = self.headers.get("Host", "")
         if host.split(":")[0] not in {"127.0.0.1","localhost"} or (origin and origin != "http://" + host):
-            self._json(403, {"error":"local requests only"})
+            self._reject(403,"local requests only")
             return
         if self.headers.get("Content-Type","").split(";")[0] != "application/json":
-            self._json(415, {"error":"application/json required"})
+            self._reject(415,"application/json required")
             return
         try:
-            length = int(self.headers.get("Content-Length","0"))
+            try:
+                length = int(self.headers.get("Content-Length","0"))
+            except ValueError:
+                self._reject(400,"length")
+                return
             if not 0 < length <= MAX_REQUEST_BYTES:
-                self._json(413, {"error":"size"})
+                self._reject(413,"size")
                 return
             self.connection.settimeout(15)
             payload = json.loads(self.rfile.read(length))

@@ -409,6 +409,44 @@ on('copy-current',()=>{$('left').value=editor.value;$('diff').replaceChildren();
 for(const k of ['left','right'])$(k).oninput=()=>$('diff').replaceChildren();
 on('create-project',()=>useProject($('new-project').value));
 on('refresh',()=>refresh().catch(failure));$('project-filter').onchange=renderHistory;
+let scores=null;
+function renderMetrics(){
+  const target=$('metrics');target.replaceChildren();$('bench-export').hidden=!scores;
+  if(!scores)return;
+  target.append(make('p',scores.case_count+' · '+scores.split+' · SHA-256 '+scores.dataset_sha256));
+  const table=make('table'),head=table.createTHead().insertRow();
+  const columns=['precision','recall','f1','coverage','false_positive_rate','abstained','missing','errors','duration_ms','cost_usd'];
+  for(const label of ['Модель|Model|Modell','Формат|Format|Format','Precision','Recall','F1','Охват|Coverage|Abdeckung','FPR','Отказы|Abstained|Enthaltungen','Пропуски|Missing|Fehlend','Ошибки|Errors|Fehler','ms','USD'])head.append(make('th',t(label)));
+  const body=table.createTBody();
+  for(const [name,run] of Object.entries(scores.runs)){
+    for(const [domain,metrics] of [['Σ',run.metrics],...Object.entries(run.metrics.by_domain)]){
+      const row=body.insertRow();
+      for(const value of [name,domain,...columns.map(k=>metrics[k])])row.insertCell().textContent=value??'—';
+    }
+  }
+  target.append(table);
+}
+function invalidateScores(){scores=null;renderMetrics();}
+$('split').onchange=invalidateScores;
+$('prediction-files').onchange=invalidateScores;
+document.addEventListener('translate',renderMetrics);
+on('bench-export',()=>{if(scores)download(JSON.stringify(scores,null,2),'benchmark.json','application/json');});
+on('score',async()=>{
+  invalidateScores();error();
+  const inputs=[...$('prediction-files').files],runs=Object.create(null),split=$('split').value;
+  $('score').disabled=$('split').disabled=$('prediction-files').disabled=true;
+  try{
+    if(inputs.length>5)throw Error();
+    for(const file of inputs){
+      if(file.size>1000000||Object.hasOwn(runs,file.name))throw Error();
+      const predictions=JSON.parse(await file.text());
+      if(!Array.isArray(predictions))throw Error();
+      runs[file.name]=predictions.map(({notes,...entry})=>entry);
+    }
+    scores=await api('benchmark',{runs,split});renderMetrics();
+  }catch{error(t('Проверьте выборку и формат файлов прогнозов.|Check split and predictions format.|Teilmengen und Vorhersageformat prüfen.'));}
+  finally{$('score').disabled=$('split').disabled=$('prediction-files').disabled=false;}
+});
 let models=[], prepared=[], draft=null, revision=0, pending=false, labStamp='';
 function resetReview(force=false){
   const next=JSON.stringify([change,index,domain(),selection(),lang]);

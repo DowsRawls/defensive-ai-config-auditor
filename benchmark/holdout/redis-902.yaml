@@ -1,0 +1,13 @@
+id: redis-902
+domain: redis
+title: Memory-limited cache
+description: Review this synthetic redis configuration in isolation. Record only supported conditions.
+config: |
+  protected-mode yes
+  maxmemory 512mb
+  # tls-auth-clients no
+expected_findings: []
+human_review: Confirm context and check any proposed changes with a human reviewer.
+tags:
+- holdout
+- control
