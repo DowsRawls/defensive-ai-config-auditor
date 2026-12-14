@@ -5,6 +5,8 @@ description: A web service is granted full host-like privileges without a docume
 config: |
   services:
     web:
+      user: "1000:1000"
+      read_only: true
       image: example/web:1.0
       privileged: true
       ports: ["8080:8080"]

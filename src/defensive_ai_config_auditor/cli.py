@@ -122,6 +122,10 @@ def main() -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(f"Could not read predictions: {exc}")
         return 1
+    errors = validate_cases(args.benchmark, Path("schemas/case.schema.json"))
+    if errors:
+        print("\n".join(errors))
+        return 1
     cases = load_cases(args.benchmark)
     errors = validate_predictions(predictions, args.schema, {case["id"] for case in cases})
     if errors:

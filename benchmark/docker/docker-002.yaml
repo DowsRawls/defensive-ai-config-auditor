@@ -5,6 +5,8 @@ description: A maintenance service receives the host Docker control socket as a 
 config: |
   services:
     helper:
+      user: "1000:1000"
+      read_only: true
       image: example/helper:2.1
       volumes:
         - /var/run/docker.sock:/var/run/docker.sock

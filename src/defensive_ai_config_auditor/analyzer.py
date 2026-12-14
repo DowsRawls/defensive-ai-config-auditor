@@ -7,6 +7,7 @@ from typing import Any, Sequence
 import yaml
 from yaml.nodes import MappingNode, Node, SequenceNode
 
+from .nginx import parse_blocks
 from .rules import RULESET_VERSION, get_rule, rules_for_domain
 
 MAX_CONFIG_BYTES = 1_000_000
@@ -22,6 +23,7 @@ def _finding(
     finding_id: str,
     evidence: str,
     lines: list[int],
+    target: str = "",
 ) -> dict[str, Any]:
     rule = get_rule(finding_id)
     finding: dict[str, Any] = {
@@ -30,6 +32,8 @@ def _finding(
         "evidence": evidence,
         "remediation": rule["remediation"],
     }
+    if target:
+        finding["target"] = target
     finding["lines"] = sorted(set(lines))
     return finding
 
@@ -82,83 +86,41 @@ def _analyze_docker(text: str) -> list[dict[str, Any]]:
     try:
         document = yaml.safe_load(text)
         service_lines, volume_lines = _docker_source_lines(text)
-    except yaml.YAMLError as exc:
-        raise AnalysisError(f"invalid Docker Compose YAML: {exc}") from exc
+    except (yaml.YAMLError, RecursionError, ValueError, OverflowError) as exc:
+        mark = getattr(exc, "problem_mark", None)
+        where = f" at line {mark.line + 1}, column {mark.column + 1}" if mark else ""
+        raise AnalysisError(f"invalid Docker Compose YAML{where}") from None
     if not isinstance(document, dict) or not isinstance(document.get("services"), dict):
         raise AnalysisError("Docker Compose input must contain a services mapping")
 
     findings: list[dict[str, Any]] = []
-    privileged: list[str] = []
-    privileged_lines: list[int] = []
-    socket_writable: list[str] = []
-    socket_lines: list[int] = []
-    root_default: list[str] = []
-    root_lines: list[int] = []
-    writable_root: list[str] = []
-    writable_root_lines: list[int] = []
-
     for name, service in document["services"].items():
-        if not isinstance(service, dict):
-            continue
-        service_name = str(name)
+        if not isinstance(service, dict) or not re.fullmatch(r"[a-zA-Z0-9._-]+", str(name)):
+            raise AnalysisError("expected a Compose service mapping with a valid name")
+        target = str(name)
+        marks = service_lines.get(target, {})
+        start = marks.get("service", 1)
         if service.get("privileged") is True:
-            privileged.append(service_name)
-            privileged_lines.append(service_lines.get(service_name, {}).get("privileged", 1))
-        user = service.get("user")
-        user_name = str(user).split(":", 1)[0] if user is not None else ""
-        if user_name in {"", "0", "root"}:
-            root_default.append(service_name)
-            source = service_lines.get(service_name, {})
-            root_lines.append(source.get("user", source.get("service", 1)))
+            findings.append(_finding("privileged-container", "privileged: true", [marks.get("privileged", start)], target))
+        user = str(service.get("user") or "").split(":", 1)[0]
+        if user in {"", "0", "root"}:
+            findings.append(_finding("root-user-default", "root or no explicit user", [marks.get("user", start)], target))
         if service.get("read_only") is not True:
-            writable_root.append(service_name)
-            source = service_lines.get(service_name, {})
-            writable_root_lines.append(source.get("read_only", source.get("service", 1)))
+            findings.append(_finding("writable-root-filesystem", "read_only is not true", [marks.get("read_only", start)], target))
+        socket_lines = []
         volumes = service.get("volumes", [])
-        if not isinstance(volumes, list):
-            continue
-        for index, volume in enumerate(volumes):
-            service_volume_lines = volume_lines.get(service_name, [])
-            if index < len(service_volume_lines):
-                source_line = service_volume_lines[index]
-            else:
-                source_line = service_lines.get(service_name, {}).get("service", 1)
-            if isinstance(volume, str):
-                parts = volume.split(":")
-                if "/var/run/docker.sock" in parts[:2] and "ro" not in parts[2:]:
-                    socket_writable.append(service_name)
-                    socket_lines.append(source_line)
-            elif isinstance(volume, dict):
-                source = volume.get("source")
-                target = volume.get("target")
-                if (source == "/var/run/docker.sock" or target == "/var/run/docker.sock") and volume.get("read_only") is not True:
-                    socket_writable.append(service_name)
-                    socket_lines.append(source_line)
-
-    if privileged:
-        findings.append(_finding(
-            "privileged-container",
-            f"privileged: true in services: {', '.join(privileged)}",
-            privileged_lines,
-        ))
-    if socket_writable:
-        findings.append(_finding(
-            "writable-docker-socket",
-            f"writable Docker socket in services: {', '.join(sorted(set(socket_writable)))}",
-            socket_lines,
-        ))
-    if root_default:
-        findings.append(_finding(
-            "root-user-default",
-            f"root or no explicit user in services: {', '.join(root_default)}",
-            root_lines,
-        ))
-    if writable_root:
-        findings.append(_finding(
-            "writable-root-filesystem",
-            f"read_only is not true in services: {', '.join(writable_root)}",
-            writable_root_lines,
-        ))
+        if isinstance(volumes, list):
+            locations = volume_lines.get(target, [])
+            for idx, volume in enumerate(volumes):
+                if isinstance(volume, str):
+                    fields = volume.split(":")
+                    writable = fields[0] == "/var/run/docker.sock" and "ro" not in fields[-1].split(",")
+                else:
+                    writable = isinstance(volume, dict) and volume.get("source") == "/var/run/docker.sock" and volume.get("read_only") is not True
+                if writable:
+                    socket_lines.append(locations[idx] if idx < len(locations) else start)
+        if socket_lines:
+            findings.append(_finding("writable-docker-socket", "writable Docker socket", socket_lines, target))
     return findings
 
 
@@ -167,32 +129,19 @@ def _active_lines(text: str) -> str:
 
 
 def _analyze_nginx(text: str) -> list[dict[str, Any]]:
-    active = _active_lines(text)
-    findings: list[dict[str, Any]] = []
-    protocols = list(re.finditer(r"(?im)^[ \t]*ssl_protocols[ \t]+([^;]+);", active))
-    legacy = sorted({
-        version
-        for match in protocols
-        for version in re.findall(r"TLSv1\.1\b|TLSv1(?!\.\d)", match.group(1))
-    })
-    legacy_lines = [
-        _match_line(active, match)
-        for match in protocols
-        if re.search(r"TLSv1\.1\b|TLSv1(?!\.\d)", match.group(1))
-    ]
-    if legacy:
-        findings.append(_finding(
-            "legacy-tls-protocols",
-            f"ssl_protocols enables: {', '.join(legacy)}",
-            legacy_lines,
-        ))
-    autoindex = list(re.finditer(r"(?im)^[ \t]*autoindex[ \t]+on[ \t]*;", active))
-    if autoindex:
-        findings.append(_finding(
-            "directory-listing-enabled",
-            "active directive: autoindex on;",
-            [_match_line(active, match) for match in autoindex],
-        ))
+    try:
+        blocks = parse_blocks(text)
+    except ValueError as exc:
+        raise AnalysisError(str(exc)) from None
+    findings = []
+    for block in blocks:
+        legacy = [line for key, args, line in block.directives
+                  if key == "ssl_protocols" and {"TLSv1", "TLSv1.1"}.intersection(args)]
+        listing = [line for key, args, line in block.directives if key == "autoindex" and args == ["on"]]
+        if legacy:
+            findings.append(_finding("legacy-tls-protocols", "ssl_protocols includes legacy TLS", legacy, block.target))
+        if listing:
+            findings.append(_finding("directory-listing-enabled", "active directive: autoindex on;", listing, block.target))
     return findings
 
 
@@ -245,6 +194,8 @@ def analyze_text(
     selected_rules: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     """Analyze bounded in-memory input without persisting it."""
+    if "\x00" in text or not text.strip():
+        raise AnalysisError("expected non-empty text without NUL bytes")
     if len(text.encode("utf-8")) > MAX_CONFIG_BYTES:
         raise AnalysisError(f"configuration exceeds {MAX_CONFIG_BYTES} bytes")
     if domain not in DOMAINS:
@@ -261,6 +212,7 @@ def analyze_text(
     return {
         "file": filename,
         "domain": domain,
+        "report_version": 2,
         "ruleset_version": RULESET_VERSION,
         "enabled_rules": list(enabled_rules),
         "findings_count": len(findings),
@@ -323,6 +275,7 @@ def scan_directory(
     return {
         "root": str(root),
         "domain": domain,
+        "report_version": 2,
         "ruleset_version": RULESET_VERSION,
         "enabled_rules": list(enabled_rules),
         "pattern": pattern,

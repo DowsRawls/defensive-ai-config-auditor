@@ -15,8 +15,8 @@ class BaselineError(ValueError):
     """Raised when a baseline report is unsafe or malformed."""
 
 
-def _finding_key(domain: str, filename: str, finding: dict[str, Any]) -> tuple[str, str, str]:
-    return domain, filename.replace("\\", "/"), str(finding.get("id", ""))
+def _finding_key(domain: str, filename: str, finding: dict[str, Any]) -> tuple[str, str, str, str]:
+    return domain, filename.replace("\\", "/"), str(finding.get("id", "")), str(finding.get("target", ""))
 
 
 def _validate_report(report: object) -> dict[str, Any]:
@@ -44,6 +44,7 @@ def _validate_report(report: object) -> dict[str, Any]:
         not isinstance(finding, dict)
         or not isinstance(finding.get("id"), str)
         or not finding["id"]
+        or not isinstance(finding.get("target", ""), str)
         for item in report_items
         for finding in item["findings"]
     ):
@@ -95,6 +96,9 @@ def apply_baseline(
         raise BaselineError("baseline pattern does not match the current scan")
     if not current_is_scan and report.get("file") != baseline.get("file"):
         raise BaselineError("baseline file does not match the current analysis")
+    for version in ("report_version", "ruleset_version"):
+        if version in baseline and baseline[version] != report.get(version):
+            raise BaselineError(f"incompatible baseline {version}")
     if _rule_scope(report) != _rule_scope(baseline):
         raise BaselineError("baseline enabled rule set does not match the current report")
 
@@ -102,7 +106,7 @@ def apply_baseline(
         _finding_key(domain, filename, finding)
         for domain, filename, finding in iter_report_findings(baseline)
     }
-    current_keys: set[tuple[str, str, str]] = set()
+    current_keys: set[tuple[str, str, str, str]] = set()
     new_count = 0
     unchanged_count = 0
     for domain, filename, finding in iter_report_findings(report):
@@ -115,15 +119,21 @@ def apply_baseline(
             finding["baseline_state"] = "new"
             new_count += 1
 
-    resolved = [
-        {"domain": domain, "file": filename, "finding_id": finding_id}
-        for domain, filename, finding_id in sorted(baseline_keys - current_keys)
-    ]
+    failed = {item["file"].replace("\\", "/") for item in report.get("errors", [])}
+    resolved = []
+    unknown = []
+    for domain, filename, finding_id, target in sorted(baseline_keys - current_keys):
+        item = {"domain": domain, "file": filename, "finding_id": finding_id}
+        if target:
+            item["target"] = target
+        (unknown if filename in failed else resolved).append(item)
     report["baseline"] = {
         "file": source,
         "new_findings_count": new_count,
         "unchanged_findings_count": unchanged_count,
         "resolved_findings_count": len(resolved),
         "resolved_findings": resolved,
+        "unknown_findings_count": len(unknown),
+        "unknown_findings": unknown,
     }
     return report

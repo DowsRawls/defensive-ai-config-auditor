@@ -115,6 +115,7 @@ def to_sarif(report: dict[str, Any]) -> dict[str, Any]:
                     "advisory_only": True,
                     "domain": domain,
                     "severity": severity,
+                    "target": finding.get("target", ""),
                     "suppressed": "suppression" in finding,
                 },
             }
@@ -160,7 +161,7 @@ def to_sarif(report: dict[str, Any]) -> dict[str, Any]:
             }
         },
         "results": results,
-        "properties": {"advisory_only": True},
+        "properties": {"advisory_only": True, "baseline": report.get("baseline", {}), "report_version": 2},
     }
     if notifications:
         run["invocations"] = [
@@ -207,6 +208,7 @@ def to_text(report: dict[str, Any]) -> str:
             f"[{_terminal_text(finding.get('severity', 'unknown')).upper()}] "
             f"{_terminal_text(finding.get('id', 'unknown'))} ({status})",
             f"  File: {location}",
+            *([f"  Target: {_terminal_text(finding['target'])}"] if finding.get("target") else []),
             f"  Evidence: {_terminal_text(finding.get('evidence', ''))}",
             f"  Remediation: {_terminal_text(finding.get('remediation', 'Human review required.'))}",
         ])
@@ -224,6 +226,8 @@ def to_text(report: dict[str, Any]) -> str:
             f"unchanged={baseline['unchanged_findings_count']}, "
             f"resolved={baseline['resolved_findings_count']}"
         )
+        for item in baseline.get("unknown_findings", []):
+            lines.append(f"  Unknown: {_terminal_text(item['file'])} [{_terminal_text(item['finding_id'])}]")
         for item in baseline.get("resolved_findings", []):
             lines.append(
                 f"  Resolved: {_terminal_text(item['file'])} "

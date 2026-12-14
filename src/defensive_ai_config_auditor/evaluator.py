@@ -20,13 +20,15 @@ def validate_cases(root: Path, schema_path: Path) -> list[str]:
     for path in sorted(root.rglob("*.yaml")):
         try:
             case = yaml.safe_load(path.read_text(encoding="utf-8"))
-        except yaml.YAMLError as exc:
-            errors.append(f"{path}: invalid YAML: {exc}")
+        except yaml.YAMLError:
+            errors.append(f"{path}: invalid YAML")
             continue
         for error in validator.iter_errors(case):
             location = ".".join(str(part) for part in error.absolute_path) or "<root>"
             errors.append(f"{path}:{location}: {error.message}")
         case_id = case.get("id") if isinstance(case, dict) else None
+        if not isinstance(case_id, str):
+            continue
         if case_id in seen:
             errors.append(f"{path}: duplicate id {case_id}")
         if case_id:
