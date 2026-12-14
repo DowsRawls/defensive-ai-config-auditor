@@ -239,3 +239,16 @@ def to_text(report: dict[str, Any]) -> str:
             f"{_terminal_text(error.get('error', 'Unknown analysis error'))}"
         )
     return "\n".join(lines)
+
+
+def to_html(report: dict[str,Any]) -> str:
+    """Portable report without scripts, remote assets or configuration bodies."""
+    from html import escape
+    text = escape(to_text(report))
+    return f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Config Auditor · {escape(str(report.get('domain','')))}</title>
+<style>body{{max-width:980px;margin:3rem auto;padding:0 2rem;color:#20343a;font:16px system-ui}}
+h1{{color:#147d71}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}}
+@media print{{body{{margin:0;padding:0}}}}</style>
+<h1>Config Auditor</h1><pre>{text}</pre></html>"""

@@ -4,6 +4,12 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+*.sqlite*
+.mypy_cache/
+.ruff_cache/
+node_modules/
+test-results/
+playwright-report/
 dist/
 build/
 *.egg-info/

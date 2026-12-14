@@ -10,7 +10,9 @@
       "description": "Protected mode disabled",
       "ru": "Отключён защищённый режим",
       "de": "Schutzmodus aus",
-      "remediation": "Review isolation and enable protected mode where appropriate."
+      "remediation": "Review isolation and enable protected mode where appropriate.",
+      "advice_ru": "Проверьте изоляцию и по возможности включите защищённый режим.",
+      "advice_de": "Isolation prüfen und Schutzmodus möglichst aktivieren."
     },
     {
       "id": "redis-no-client-auth",
@@ -20,7 +22,9 @@
       "description": "Client certificates not required",
       "ru": "Не требуются клиентские сертификаты",
       "de": "Clientzertifikate optional",
-      "remediation": "Check TLS policy and require trusted client certificates when needed."
+      "remediation": "Check TLS policy and require trusted client certificates when needed.",
+      "advice_ru": "Проверьте политику TLS и при необходимости требуйте клиентские сертификаты.",
+      "advice_de": "TLS-Richtlinie prüfen und bei Bedarf Clientzertifikate verlangen."
     },
     {
       "id": "redis-unlimited-memory",
@@ -30,7 +34,9 @@
       "description": "No configured memory limit",
       "ru": "Не задан лимит памяти",
       "de": "Kein Speicherlimit",
-      "remediation": "Plan memory limits and eviction policy based on workload."
+      "remediation": "Plan memory limits and eviction policy based on workload.",
+      "advice_ru": "Определите лимит памяти и правила вытеснения с учётом нагрузки.",
+      "advice_de": "Speicherlimit und Verdrängung anhand der Last planen."
     }
   ]
 }

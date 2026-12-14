@@ -10,7 +10,9 @@
       "description": "Others can write service configuration",
       "ru": "Запись в конфигурацию разрешена всем",
       "de": "Konfiguration für alle schreibbar",
-      "remediation": "Restrict writes to approved configuration owners."
+      "remediation": "Restrict writes to approved configuration owners.",
+      "advice_ru": "Оставьте запись только согласованным владельцам.",
+      "advice_de": "Schreiben auf genehmigte Eigentümer begrenzen."
     },
     {
       "id": "group-write-config",
@@ -20,7 +22,9 @@
       "description": "Group can modify service file",
       "ru": "Группа может менять файл",
       "de": "Gruppe hat Schreibrechte",
-      "remediation": "Verify group membership and limit writers."
+      "remediation": "Verify group membership and limit writers.",
+      "advice_ru": "Проверьте состав группы и список авторов.",
+      "advice_de": "Gruppenmitglieder und Schreibberechtigungen prüfen."
     },
     {
       "id": "public-read-config",
@@ -30,7 +34,9 @@
       "description": "Configuration readable by others",
       "ru": "Чтение файла доступно всем",
       "de": "Konfiguration für alle lesbar",
-      "remediation": "Check data sensitivity and restrict read access."
+      "remediation": "Check data sensitivity and restrict read access.",
+      "advice_ru": "Проверьте чувствительность данных и ограничьте чтение.",
+      "advice_de": "Vertraulichkeit prüfen und Lesezugriff begrenzen."
     },
     {
       "id": "other-execute-config",
@@ -40,7 +46,9 @@
       "description": "Others may execute data file",
       "ru": "Все могут исполнять файл данных",
       "de": "Datei für alle ausführbar",
-      "remediation": "Remove execution from non-executable configuration."
+      "remediation": "Remove execution from non-executable configuration.",
+      "advice_ru": "Уберите исполнение у прочих пользователей для файла данных.",
+      "advice_de": "Ausführungsrecht für andere bei Datendateien entfernen."
     },
     {
       "id": "group-execute-config",
@@ -50,7 +58,9 @@
       "description": "Group execution on data file",
       "ru": "Исполнение файла группой",
       "de": "Gruppenausführung der Datei",
-      "remediation": "Review execution rights on configuration files."
+      "remediation": "Review execution rights on configuration files.",
+      "advice_ru": "Проверьте необходимость исполнения группой.",
+      "advice_de": "Gruppenausführung prüfen."
     },
     {
       "id": "owner-execute-config",
@@ -60,7 +70,9 @@
       "description": "Owner execution on data file",
       "ru": "Исполнение файла владельцем",
       "de": "Ausführbare Datei für Eigentümer",
-      "remediation": "Remove unnecessary execution for data files."
+      "remediation": "Remove unnecessary execution for data files.",
+      "advice_ru": "Снимите ненужное право исполнения владельцем.",
+      "advice_de": "Unnötige Ausführungsrechte des Eigentümers entfernen."
     },
     {
       "id": "setuid-config",
@@ -70,7 +82,9 @@
       "description": "Set-user-ID bit on configuration",
       "ru": "Бит setuid на конфигурации",
       "de": "Setuid-Bit auf Konfiguration",
-      "remediation": "Review and clear unnecessary set-user-ID bits."
+      "remediation": "Review and clear unnecessary set-user-ID bits.",
+      "advice_ru": "Проверьте и снимите ненужный setuid.",
+      "advice_de": "Nicht benötigtes Setuid-Bit entfernen."
     },
     {
       "id": "setgid-config",
@@ -80,7 +94,9 @@
       "description": "Set-group-ID bit on configuration",
       "ru": "Бит setgid на конфигурации",
       "de": "Setgid-Bit auf Konfiguration",
-      "remediation": "Review and clear unnecessary set-group-ID bits."
+      "remediation": "Review and clear unnecessary set-group-ID bits.",
+      "advice_ru": "Проверьте и снимите ненужный setgid.",
+      "advice_de": "Nicht benötigtes Setgid-Bit entfernen."
     },
     {
       "id": "sticky-config",
@@ -90,7 +106,9 @@
       "description": "Sticky bit on regular configuration",
       "ru": "Sticky-бит на обычном файле",
       "de": "Sticky-Bit auf regulärer Datei",
-      "remediation": "Check whether a directory policy was applied to a file."
+      "remediation": "Check whether a directory policy was applied to a file.",
+      "advice_ru": "Проверьте, не применили ли к файлу режим каталога.",
+      "advice_de": "Prüfen, ob ein Verzeichnismodus übernommen wurde."
     },
     {
       "id": "owner-cannot-read-config",
@@ -100,7 +118,9 @@
       "description": "Owner has no read bit",
       "ru": "У владельца нет бита чтения",
       "de": "Lesebit des Eigentümers fehlt",
-      "remediation": "Confirm how the intended reader obtains access."
+      "remediation": "Confirm how the intended reader obtains access.",
+      "advice_ru": "Проверьте права чтения владельца и ACL.",
+      "advice_de": "Leserechte und ACL des Eigentümers prüfen."
     }
   ]
 }

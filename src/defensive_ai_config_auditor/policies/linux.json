@@ -10,7 +10,9 @@
       "description": "SSH root login with passwords enabled",
       "ru": "Разрешён вход root по паролю",
       "de": "SSH-Root-Anmeldung mit Passwort",
-      "remediation": "Confirm recovery access, then restrict direct root login."
+      "remediation": "Confirm recovery access, then restrict direct root login.",
+      "advice_ru": "Проверьте резервный вход, затем ограничьте прямой вход root.",
+      "advice_de": "Ersatzzugang prüfen, dann direkte Root-Anmeldung einschränken."
     },
     {
       "id": "ssh-empty-passwords",
@@ -20,7 +22,9 @@
       "description": "Empty passwords permitted",
       "ru": "Разрешены пустые пароли",
       "de": "Leere Passwörter erlaubt",
-      "remediation": "Disallow empty passwords."
+      "remediation": "Disallow empty passwords.",
+      "advice_ru": "Запретите пустые пароли.",
+      "advice_de": "Leere Passwörter verbieten."
     },
     {
       "id": "ssh-user-environment",
@@ -30,7 +34,9 @@
       "description": "User environment accepted",
       "ru": "Принимается окружение пользователя",
       "de": "Benutzerumgebung erlaubt",
-      "remediation": "Restrict imported environment variables."
+      "remediation": "Restrict imported environment variables.",
+      "advice_ru": "Ограничьте импорт переменных окружения.",
+      "advice_de": "Importierte Umgebungsvariablen einschränken."
     },
     {
       "id": "ssh-unrestricted-gateway",
@@ -40,7 +46,9 @@
       "description": "Forwarded ports exposed on all interfaces",
       "ru": "Проброс портов на все интерфейсы",
       "de": "Weiterleitungen auf allen Schnittstellen",
-      "remediation": "Review forwarded listeners and prefer loopback."
+      "remediation": "Review forwarded listeners and prefer loopback.",
+      "advice_ru": "Проверьте проброс портов и используйте loopback при возможности.",
+      "advice_de": "Portweiterleitung prüfen und nach Möglichkeit Loopback nutzen."
     },
     {
       "id": "ssh-strict-modes-disabled",
@@ -50,7 +58,9 @@
       "description": "Ownership checks disabled",
       "ru": "Отключена проверка прав и владельца",
       "de": "Eigentümerprüfung aus",
-      "remediation": "Enable StrictModes after verifying account paths."
+      "remediation": "Enable StrictModes after verifying account paths.",
+      "advice_ru": "Проверьте права на каталоги и включите StrictModes.",
+      "advice_de": "Kontoverzeichnisse prüfen und StrictModes aktivieren."
     },
     {
       "id": "ssh-tunnels",
@@ -60,7 +70,9 @@
       "description": "Tunnel devices allowed",
       "ru": "Разрешены туннельные устройства",
       "de": "Tunnelgeräte erlaubt",
-      "remediation": "Limit tunnel devices to reviewed accounts."
+      "remediation": "Limit tunnel devices to reviewed accounts.",
+      "advice_ru": "Ограничьте использование туннелей согласованными учётными записями.",
+      "advice_de": "Tunnel auf genehmigte Konten begrenzen."
     },
     {
       "id": "ssh-agent-forwarding",
@@ -70,7 +82,9 @@
       "description": "Agent forwarding allowed",
       "ru": "Разрешён проброс агента",
       "de": "Agent-Weiterleitung erlaubt",
-      "remediation": "Disable agent forwarding when unnecessary."
+      "remediation": "Disable agent forwarding when unnecessary.",
+      "advice_ru": "Отключите проброс агента, если он не нужен.",
+      "advice_de": "Nicht benötigte Agent-Weiterleitung abschalten."
     },
     {
       "id": "ssh-x11",
@@ -80,7 +94,9 @@
       "description": "X11 forwarding enabled",
       "ru": "Включён проброс X11",
       "de": "X11-Weiterleitung aktiv",
-      "remediation": "Disable X11 forwarding on headless services."
+      "remediation": "Disable X11 forwarding on headless services.",
+      "advice_ru": "Отключите X11 на серверах без графических приложений.",
+      "advice_de": "X11 auf Servern ohne grafische Anwendungen abschalten."
     },
     {
       "id": "ssh-unlimited-grace",
@@ -90,7 +106,9 @@
       "description": "No login time limit",
       "ru": "Отсутствует лимит времени входа",
       "de": "Kein Zeitlimit zur Anmeldung",
-      "remediation": "Set a bounded login grace time."
+      "remediation": "Set a bounded login grace time.",
+      "advice_ru": "Установите конечное время ожидания входа.",
+      "advice_de": "Endliche Anmeldefrist wählen."
     },
     {
       "id": "ssh-quiet-logging",
@@ -100,7 +118,9 @@
       "description": "SSH logging suppressed",
       "ru": "Отключены сообщения SSH",
       "de": "SSH-Protokollierung aus",
-      "remediation": "Use an operationally appropriate log level."
+      "remediation": "Use an operationally appropriate log level.",
+      "advice_ru": "Выберите уровень журналирования с учётом эксплуатации.",
+      "advice_de": "Geeignete Protokollstufe auswählen."
     }
   ]
 }

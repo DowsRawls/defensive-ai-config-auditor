@@ -10,7 +10,9 @@
       "description": "TLS explicitly disabled",
       "ru": "TLS явно отключён",
       "de": "TLS deaktiviert",
-      "remediation": "Check connection scope and enable TLS for remote clients."
+      "remediation": "Check connection scope and enable TLS for remote clients.",
+      "advice_ru": "Проверьте область подключения и включите TLS для удалённых клиентов.",
+      "advice_de": "Verbindungsbereich prüfen und TLS für entfernte Clients einrichten."
     },
     {
       "id": "postgres-legacy-password",
@@ -20,7 +22,9 @@
       "description": "Legacy password storage setting",
       "ru": "Устаревший формат хранения паролей",
       "de": "Veraltete Passwortspeicherung",
-      "remediation": "Plan migration to SCRAM with client compatibility testing."
+      "remediation": "Plan migration to SCRAM with client compatibility testing.",
+      "advice_ru": "Запланируйте переход на SCRAM с проверкой клиентов.",
+      "advice_de": "Umstieg auf SCRAM mit Client-Tests planen."
     },
     {
       "id": "postgres-legacy-tls",
@@ -30,7 +34,9 @@
       "description": "Legacy minimum TLS version",
       "ru": "Устаревшая минимальная версия TLS",
       "de": "Veraltete TLS-Mindestversion",
-      "remediation": "Require a supported modern minimum protocol."
+      "remediation": "Require a supported modern minimum protocol.",
+      "advice_ru": "Задайте современную совместимую минимальную версию.",
+      "advice_de": "Moderne kompatible Mindestversion wählen."
     }
   ]
 }

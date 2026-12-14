@@ -10,7 +10,9 @@
       "description": "Final stage explicitly uses root",
       "ru": "В финальной стадии задан root",
       "de": "Letzte Stufe nutzt Root",
-      "remediation": "Set a verified non-root account in the final stage."
+      "remediation": "Set a verified non-root account in the final stage.",
+      "advice_ru": "Задайте проверенного пользователя без root в последней стадии.",
+      "advice_de": "In der letzten Stufe Nicht-Root-Benutzer setzen."
     },
     {
       "id": "image-floating-tag",
@@ -20,7 +22,9 @@
       "description": "Floating latest tag",
       "ru": "Плавающий тег latest",
       "de": "Veränderliches latest-Tag",
-      "remediation": "Use a reviewed immutable digest for reproducible builds."
+      "remediation": "Use a reviewed immutable digest for reproducible builds.",
+      "advice_ru": "Закрепите проверенный digest базового образа.",
+      "advice_de": "Geprüften Digest des Basisimages festlegen."
     },
     {
       "id": "image-no-healthcheck",
@@ -30,7 +34,9 @@
       "description": "Inherited health check disabled",
       "ru": "Унаследованная проверка состояния отключена",
       "de": "Geerbte Zustandsprüfung deaktiviert",
-      "remediation": "Provide an equivalent external or container health check."
+      "remediation": "Provide an equivalent external or container health check.",
+      "advice_ru": "Предусмотрите эквивалентную проверку состояния.",
+      "advice_de": "Gleichwertige Zustandsprüfung vorsehen."
     }
   ]
 }

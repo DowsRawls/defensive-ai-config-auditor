@@ -10,7 +10,9 @@
       "description": "Privileged container",
       "ru": "Контейнер с расширенными привилегиями",
       "de": "Privilegierter Container",
-      "remediation": "Disable privileged mode and grant only required capabilities."
+      "remediation": "Disable privileged mode and grant only required capabilities.",
+      "advice_ru": "Снимите privileged и выдайте только необходимые возможности.",
+      "advice_de": "Privilegierten Modus entfernen und nur nötige Rechte vergeben."
     },
     {
       "id": "writable-docker-socket",
@@ -20,7 +22,9 @@
       "description": "Writable Docker socket mount",
       "ru": "Docker socket подключён на запись",
       "de": "Schreibbarer Docker-Socket",
-      "remediation": "Remove the socket mount or use an authenticated intermediary."
+      "remediation": "Remove the socket mount or use an authenticated intermediary.",
+      "advice_ru": "Уберите подключение сокета или используйте посредника с аутентификацией.",
+      "advice_de": "Socket entfernen oder einen authentifizierten Vermittler nutzen."
     },
     {
       "id": "root-user-default",
@@ -30,7 +34,9 @@
       "description": "Root or unspecified identity",
       "ru": "Root или пользователь не задан",
       "de": "Root oder fehlender Benutzer",
-      "remediation": "Verify the image identity and set a compatible non-root user."
+      "remediation": "Verify the image identity and set a compatible non-root user.",
+      "advice_ru": "Проверьте пользователя образа и явно задайте подходящий UID без root-прав.",
+      "advice_de": "Benutzer des Images prüfen und eine passende Nicht-Root-UID setzen."
     },
     {
       "id": "writable-root-filesystem",
@@ -40,7 +46,9 @@
       "description": "Read-only root not enforced",
       "ru": "Нет явного режима только для чтения",
       "de": "Root-Dateisystem nicht schreibgeschützt",
-      "remediation": "Enable read_only and provide dedicated writable mounts."
+      "remediation": "Enable read_only and provide dedicated writable mounts.",
+      "advice_ru": "Включите read_only и задайте отдельные каталоги для записи.",
+      "advice_de": "read_only aktivieren und Schreibpfade separat einbinden."
     },
     {
       "id": "docker-host-network",
@@ -50,7 +58,9 @@
       "description": "Shared host network",
       "ru": "Общая сеть с хостом",
       "de": "Netzwerk des Hosts",
-      "remediation": "Use an isolated application network."
+      "remediation": "Use an isolated application network.",
+      "advice_ru": "Выделите приложению собственную сеть.",
+      "advice_de": "Ein isoliertes Anwendungsnetz nutzen."
     },
     {
       "id": "docker-host-pid",
@@ -60,7 +70,9 @@
       "description": "Shared process namespace",
       "ru": "Общие процессы с хостом",
       "de": "Gemeinsamer Prozessraum",
-      "remediation": "Remove pid host unless process visibility is required."
+      "remediation": "Remove pid host unless process visibility is required.",
+      "advice_ru": "Уберите общий PID, если сервису не требуется видеть процессы хоста.",
+      "advice_de": "Host-PID nur bei erforderlicher Prozesssichtbarkeit nutzen."
     },
     {
       "id": "docker-host-ipc",
@@ -70,7 +82,9 @@
       "description": "Shared IPC namespace",
       "ru": "Общий IPC с хостом",
       "de": "Gemeinsamer IPC-Raum",
-      "remediation": "Keep IPC namespaces separate."
+      "remediation": "Keep IPC namespaces separate.",
+      "advice_ru": "Разделите пространства IPC.",
+      "advice_de": "IPC-Räume trennen."
     },
     {
       "id": "docker-host-uts",
@@ -80,7 +94,9 @@
       "description": "Shared host identifiers",
       "ru": "Общие идентификаторы хоста",
       "de": "Gemeinsame Host-Identität",
-      "remediation": "Remove host UTS sharing."
+      "remediation": "Remove host UTS sharing.",
+      "advice_ru": "Отключите общий UTS, если он не требуется.",
+      "advice_de": "Gemeinsamen UTS-Raum bei Bedarf deaktivieren."
     },
     {
       "id": "docker-host-userns",
@@ -90,7 +106,9 @@
       "description": "Host user namespace",
       "ru": "Общее пространство пользователей",
       "de": "Benutzerraum des Hosts",
-      "remediation": "Review user mapping and avoid host namespace overrides."
+      "remediation": "Review user mapping and avoid host namespace overrides.",
+      "advice_ru": "Проверьте сопоставление UID и уберите переопределение хоста.",
+      "advice_de": "UID-Zuordnung prüfen und Host-Überschreibung entfernen."
     },
     {
       "id": "docker-all-capabilities",
@@ -100,7 +118,9 @@
       "description": "All capabilities granted",
       "ru": "Выданы все возможности ядра",
       "de": "Alle Capabilities aktiviert",
-      "remediation": "List only capabilities the service needs."
+      "remediation": "List only capabilities the service needs.",
+      "advice_ru": "Перечислите только необходимые возможности.",
+      "advice_de": "Nur benötigte Capabilities auflisten."
     },
     {
       "id": "docker-admin-capability",
@@ -110,7 +130,9 @@
       "description": "Broad administration capability",
       "ru": "Широкие права администрирования",
       "de": "Weitreichende Verwaltungsrechte",
-      "remediation": "Remove SYS_ADMIN unless explicitly justified."
+      "remediation": "Remove SYS_ADMIN unless explicitly justified.",
+      "advice_ru": "Уберите SYS_ADMIN при отсутствии обоснования.",
+      "advice_de": "SYS_ADMIN nur mit dokumentierter Begründung zulassen."
     },
     {
       "id": "docker-unconfined-seccomp",
@@ -120,7 +142,9 @@
       "description": "Seccomp profile disabled",
       "ru": "Отключён профиль seccomp",
       "de": "Seccomp-Profil deaktiviert",
-      "remediation": "Restore a compatible seccomp profile."
+      "remediation": "Restore a compatible seccomp profile.",
+      "advice_ru": "Верните совместимый профиль seccomp.",
+      "advice_de": "Passendes Seccomp-Profil verwenden."
     },
     {
       "id": "docker-unconfined-apparmor",
@@ -130,7 +154,9 @@
       "description": "AppArmor profile disabled",
       "ru": "Отключён профиль AppArmor",
       "de": "AppArmor-Profil deaktiviert",
-      "remediation": "Use a reviewed AppArmor profile where supported."
+      "remediation": "Use a reviewed AppArmor profile where supported.",
+      "advice_ru": "Назначьте проверенный профиль AppArmor, если система его поддерживает.",
+      "advice_de": "Passendes AppArmor-Profil verwenden, falls unterstützt."
     },
     {
       "id": "docker-unlimited-pids",
@@ -140,7 +166,9 @@
       "description": "Unlimited process count",
       "ru": "Нет лимита процессов",
       "de": "Unbegrenzte Prozesszahl",
-      "remediation": "Set a process budget based on peak workload."
+      "remediation": "Set a process budget based on peak workload.",
+      "advice_ru": "Задайте лимит с учётом пиковой нагрузки.",
+      "advice_de": "Prozesslimit anhand der Spitzenlast festlegen."
     },
     {
       "id": "docker-host-cgroup",
@@ -150,7 +178,9 @@
       "description": "Shared host cgroup namespace",
       "ru": "Общее пространство cgroup",
       "de": "Gemeinsamer cgroup-Raum",
-      "remediation": "Use a private cgroup namespace where supported."
+      "remediation": "Use a private cgroup namespace where supported.",
+      "advice_ru": "Используйте private при поддержке системой.",
+      "advice_de": "Bei Unterstützung private verwenden."
     }
   ]
 }

@@ -10,7 +10,9 @@
       "description": "System service uses root or default identity",
       "ru": "Системная служба с root или без User",
       "de": "Systemdienst mit Root oder Standardkonto",
-      "remediation": "Check the system unit context and assign a dedicated identity where possible."
+      "remediation": "Check the system unit context and assign a dedicated identity where possible.",
+      "advice_ru": "Проверьте тип службы и назначьте отдельного пользователя, если возможно.",
+      "advice_de": "Diensttyp prüfen und bei Bedarf eigenes Konto festlegen."
     },
     {
       "id": "unit-new-privileges",
@@ -20,7 +22,9 @@
       "description": "Privilege restriction explicitly disabled",
       "ru": "Ограничение привилегий отключено",
       "de": "Privilegienbeschränkung deaktiviert",
-      "remediation": "Test the service with NoNewPrivileges enabled."
+      "remediation": "Test the service with NoNewPrivileges enabled.",
+      "advice_ru": "Проверьте службу с включённым NoNewPrivileges.",
+      "advice_de": "Dienst mit NoNewPrivileges testen."
     },
     {
       "id": "unit-shared-tmp",
@@ -30,7 +34,9 @@
       "description": "Shared temporary directory",
       "ru": "Общий временный каталог",
       "de": "Gemeinsames temporäres Verzeichnis",
-      "remediation": "Use private temporary paths unless sharing is required."
+      "remediation": "Use private temporary paths unless sharing is required.",
+      "advice_ru": "Изолируйте временные каталоги при отсутствии требований к обмену.",
+      "advice_de": "Temporäre Verzeichnisse nach Möglichkeit isolieren."
     },
     {
       "id": "unit-unprotected-system",
@@ -40,7 +46,9 @@
       "description": "System directories not protected by unit",
       "ru": "Нет защиты системных каталогов",
       "de": "Systemverzeichnisse ungeschützt",
-      "remediation": "Test ProtectSystem and allow only required writes."
+      "remediation": "Test ProtectSystem and allow only required writes.",
+      "advice_ru": "Проверьте ProtectSystem и перечислите необходимые пути записи.",
+      "advice_de": "ProtectSystem testen und Schreibpfade gezielt zulassen."
     },
     {
       "id": "unit-home-access",
@@ -50,7 +58,9 @@
       "description": "Home directory isolation disabled",
       "ru": "Отключена изоляция домашних каталогов",
       "de": "Home-Isolation aus",
-      "remediation": "Restrict home access for system services."
+      "remediation": "Restrict home access for system services.",
+      "advice_ru": "Ограничьте доступ службы к домашним каталогам.",
+      "advice_de": "Zugriff auf Home-Verzeichnisse beschränken."
     },
     {
       "id": "unit-devices",
@@ -60,7 +70,9 @@
       "description": "Device isolation disabled",
       "ru": "Отключена изоляция устройств",
       "de": "Geräteisolation aus",
-      "remediation": "Test an isolated device namespace."
+      "remediation": "Test an isolated device namespace.",
+      "advice_ru": "Проверьте работу с изолированным набором устройств.",
+      "advice_de": "Isolierten Gerätezugriff testen."
     },
     {
       "id": "unit-kernel-tunables",
@@ -70,7 +82,9 @@
       "description": "Kernel tunable protection off",
       "ru": "Нет защиты параметров ядра",
       "de": "Kernelparameter ungeschützt",
-      "remediation": "Enable protection if the unit needs no kernel changes."
+      "remediation": "Enable protection if the unit needs no kernel changes.",
+      "advice_ru": "Включите защиту, если изменение параметров ядра не требуется.",
+      "advice_de": "Nicht benötigte Änderungen an Kernelparametern verhindern."
     },
     {
       "id": "unit-kernel-modules",
@@ -80,7 +94,9 @@
       "description": "Module protection off",
       "ru": "Нет защиты модулей ядра",
       "de": "Modulschutz aus",
-      "remediation": "Restrict kernel module changes where supported."
+      "remediation": "Restrict kernel module changes where supported.",
+      "advice_ru": "Ограничьте изменения модулей ядра при поддержке системой.",
+      "advice_de": "Kernelmoduländerungen nach Möglichkeit einschränken."
     },
     {
       "id": "unit-cgroups",
@@ -90,7 +106,9 @@
       "description": "Control group protection off",
       "ru": "Нет защиты контрольных групп",
       "de": "Kontrollgruppen ungeschützt",
-      "remediation": "Restrict cgroup changes unless required by the unit."
+      "remediation": "Restrict cgroup changes unless required by the unit.",
+      "advice_ru": "Ограничьте изменение групп, если службе оно не нужно.",
+      "advice_de": "Nicht erforderliche cgroup-Änderungen beschränken."
     },
     {
       "id": "unit-suid",
@@ -100,7 +118,9 @@
       "description": "Set-ID creation restriction off",
       "ru": "Отключён запрет создания set-ID",
       "de": "Set-ID-Beschränkung aus",
-      "remediation": "Restrict creation of set-ID files after testing."
+      "remediation": "Restrict creation of set-ID files after testing.",
+      "advice_ru": "Проверьте совместимость и ограничьте создание файлов set-ID.",
+      "advice_de": "Kompatibilität prüfen und Set-ID-Erstellung beschränken."
     }
   ]
 }

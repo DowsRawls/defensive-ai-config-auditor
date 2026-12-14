@@ -1,475 +1,426 @@
 'use strict';
-const $ = (id) => document.getElementById(id);
-const MAX_BYTES = 1000000;
-const samples = {
-  docker: 'services:\n  app:\n    image: nginx:alpine\n    privileged: true\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock\n',
-  nginx: 'server {\n    listen 443 ssl;\n    ssl_protocols TLSv1 TLSv1.1 TLSv1.2;\n    location / {\n        autoindex on;\n    }\n}\n',
-  linux: '# SSH server configuration\nPermitRootLogin yes\nPasswordAuthentication yes\n'
-};
-const filenames = {docker: 'compose.yaml', nginx: 'nginx.conf', linux: 'sshd_config'};
-const domains = {docker: 'Docker Compose', nginx: 'Nginx', linux: 'Linux · SSH'};
-const localized = {
-  'privileged-container': {
-    title: 'Контейнер с расширенными привилегиями',
-    description: 'Сервис явно включает привилегированный режим.',
-    remediation: 'Уберите privileged и предоставьте только те отдельные возможности, необходимость которых подтверждена.'
-  },
-  'writable-docker-socket': {
-    title: 'Доступ к Docker socket на запись',
-    description: 'Docker socket подключён без режима только для чтения.',
-    remediation: 'Уберите подключение socket или используйте посредник с узкими полномочиями и аутентификацией.'
-  },
-  'root-user-default': {
-    title: 'Запуск от root или без явного пользователя',
-    description: 'Сервис использует root или не задаёт пользователя явно.',
-    remediation: 'Задайте проверенные UID и GID пользователя без root-прав, совместимые с необходимым доступом к файлам.'
-  },
-  'writable-root-filesystem': {
-    title: 'Корневая файловая система доступна на запись',
-    description: 'Сервис явно не включает режим корневой файловой системы только для чтения.',
-    remediation: 'Задайте read_only: true и объявите только необходимые подключения с доступом на запись.'
-  },
-  'legacy-tls-protocols': {
-    title: 'Включены устаревшие версии TLS',
-    description: 'Действующая директива ssl_protocols разрешает TLS 1.0 или 1.1.',
-    remediation: 'Разрешите современные версии TLS, одобренные в вашей организации: как правило, TLSv1.2 и TLSv1.3.'
-  },
-  'directory-listing-enabled': {
-    title: 'Включён просмотр содержимого каталогов',
-    description: 'Действующая директива включает autoindex.',
-    remediation: 'Отключите autoindex, если просмотр каталогов не является явным и проверенным требованием.'
-  },
-  'root-password-ssh-login': {
-    title: 'Разрешён вход root по паролю',
-    description: 'Одновременно разрешены прямой вход root и аутентификация по паролю.',
-    remediation: 'Запретите прямой вход root. Используйте именные учётные записи с контролируемым повышением прав.'
-  }
-};
-const severityLabels = {high: 'Высокий риск', medium: 'Средний риск', low: 'Низкий риск'};
-let report = null;
-let catalog = [];
-let filter = 'all';
-let catalogFilter = 'all';
-let snapshot = null;
-let busy = false;
-let stale = false;
-let fileReadVersion = 0;
-let undoSnapshot = null;
-let lineCount = 0;
-let activeLine = 1;
-let initialization = null;
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
 const editor = $('configuration');
-
-function node(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text !== undefined) element.textContent = text;
+const languages = ['ru','en','de'];
+let lang = 'ru';
+function t(label) { return label.split('|')[languages.indexOf(lang)] ?? label; }
+function make(tag, text='', className='') {
+  const element=document.createElement(tag);
+  element.textContent=text;
+  element.className=className;
   return element;
 }
-function plural(value, forms) {
-  const remainder = value % 100;
-  return forms[remainder >= 11 && remainder <= 14 ? 2 : value % 10 === 1 ? 0 : value % 10 >= 2 && value % 10 <= 4 ? 1 : 2];
+function button(title, action, cls='text-button') {
+  const b=make('button',title,cls);
+  b.type='button';
+  b.onclick=action;
+  return b;
 }
-function currentInput() {
-  return {text: editor.value, domain: $('domain').value, filename: $('filename').textContent};
+function on(id, fn) { $(id).addEventListener('click',fn); }
+function error(msg='') { $('error').textContent=msg; $('error').hidden=!msg; }
+async function api(path, payload, timeout=30000) {
+  const options={signal:AbortSignal.timeout(timeout)};
+  if(payload) Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const response=await fetch('/api/'+path,options);
+  if(!response.ok) throw new Error(String(response.status));
+  return response.json();
 }
-function setFilename(name) {
-  $('filename').textContent = name;
-  $('filename').title = name;
+function failure(e) {
+  error(e.message==='413'? t('Суммарный размер запроса превышен.|Request too large.|Anfrage zu groß.'):
+    t('Проверьте исходные данные и доступность сервера.|Check input and server availability.|Eingaben und Server prüfen.'));
 }
-function setConnection(online) {
-  $('connection').textContent = online ? 'Сервер доступен' : 'Сервер недоступен';
-  $('connection-dot').classList.toggle('online', online);
-  $('connection-dot').classList.toggle('offline', !online);
+const formats={
+  docker:['Docker Compose','compose.yaml','services:\n  web:\n    image: example/web:1\n    privileged: true\n'],
+  nginx:['Nginx','nginx.conf','server {\n    listen 443 ssl;\n    ssl_protocols TLSv1 TLSv1.2;\n    location / { autoindex on; }\n}'],
+  linux:['Linux · SSH','sshd_config','PermitRootLogin yes\nPasswordAuthentication yes\n'],
+  systemd:['systemd','web.service','[Service]\nExecStart=/opt/example\nPrivateTmp=no\n'],
+  permissions:['Linux · chmod','permissions.yaml','path: /etc/example.conf\nmode: "0666"\n'],
+  kubernetes:['Kubernetes','pod.yaml','kind: Pod\nspec:\n  hostNetwork: true\n'],
+  dockerfile:['Dockerfile','Dockerfile','FROM example/app:latest\nUSER root\n'],
+  postgresql:['PostgreSQL','postgresql.conf','ssl = off\n'],
+  redis:['Redis','redis.conf','protected-mode no\n']
+};
+const pages={
+  overview:['◫','Обзор|Overview|Übersicht','Сводка и динамика проверок|Activity and trends|Aktivität und Verlauf'],
+  workspace:['⌘','Анализ конфигурации|Configuration review|Konfiguration prüfen','Настройки, риски и рекомендации по исправлению|Inspect settings, risks and recommendations|Einstellungen, Risiken und Empfehlungen'],
+  projects:['▱','Проекты|Projects|Projekte','Группировка проверок по проектам|Group reviews by project|Prüfungen nach Projekt'],
+  history:['◷','История проверок|History|Verlauf','Последние 500 сохранённых отчётов|Latest 500 saved reports|Letzte 500 gespeicherte Berichte'],
+  compare:['⇄','Сравнение|Compare|Vergleich','Отчёты и изменения конфигурации|Reports and configuration changes|Berichte und Konfigurationsänderungen'],
+  catalog:['≡','Каталог правил|Rule catalog|Regelkatalog','Выберите правила для текущего сеанса|Choose checks for this session|Regeln für diese Sitzung auswählen'],
+  settings:['⚙','Настройки|Settings|Einstellungen','Язык, оформление и хранение данных|Language, theme and storage|Sprache, Design und Speicherung']
+};
+const levels={all:'Все|All|Alle',high:'Высокий|High|Hoch',medium:'Средний|Medium|Mittel',low:'Низкий|Low|Niedrig'};
+const nameOf = rule => rule[lang] || rule.description;
+const domain = () => $('domain').value;
+const selection = () => catalog.filter(r=>r.domain===domain()&&!disabled.has(r.id)).map(r=>r.id);
+let catalog=[],disabled=new Set(), files=[{filename:'compose.yaml',text:''}], index=0, undo=null;
+let report=null, signature=null, busy=false, filter='all', lastTime='', storage=false, records=[], archived=false;
+let change=0, active=1, findingsByLine=new Set();
+const state = () => JSON.stringify([domain(),files,selection()]);
+const current = () => !!report && !archived && signature===state();
+const count = txt => new TextEncoder().encode(txt).length;
+function sync(){
+  const stale=report && !archived && !current();
+  const status=busy?'Проверяем…|Checking…|Prüfung…':archived?'Из истории|Saved report|Gespeichert':
+    stale?'Устарело|Outdated|Veraltet':report?.failed_files?'Есть ошибки|Partial|Unvollständig':
+    report?'Завершено|Completed|Fertig':'Готово к работе|Ready|Bereit';
+  $('analysis-status').textContent=$('result-state').textContent=t(status);
+  $('stale-note').hidden=!stale;
+  $('analysis-dot').classList.toggle('online',current()&&!busy&&!report.failed_files);
+  $('export').disabled=!report||stale||busy;
+  $('analyze').disabled=busy||!selection().length;
+  $('domain-rules').textContent=t('Правила|Rules|Regeln')+' · '+selection().length+' ↗';
+  $('undo-note').hidden=!undo;
+  $('clear').disabled=!editor.value&&files.length===1;
+  $('results-panel').setAttribute('aria-busy',String(busy));
+  const fresh=current();
+  for (const b of all('.line-link')) b.disabled=!fresh||busy;
+  findingsByLine=new Set(current()?report.reports.find(r=>r.file===files[index].filename)?.findings.flatMap(f=>f.lines):[]);
+  paint();
+  document.dispatchEvent(new Event('input-state'));
 }
-function updateState() {
-  stale = !!report && (editor.value !== snapshot.text || $('domain').value !== snapshot.domain || $('filename').textContent !== snapshot.filename);
-  $('export').disabled = !report || stale || busy;
-  $('export').title = stale ? 'Повторите проверку после изменения конфигурации' : report ? 'Скачать текущий отчёт' : 'Сначала выполните проверку';
-  $('analyze').disabled = busy;
-  $('analyze-label').textContent = busy ? 'Проверяем конфигурацию…' : 'Проверить конфигурацию';
-  $('reanalyze').disabled = busy;
-  $('clear').disabled = !editor.value;
-  $('results-panel').setAttribute('aria-busy', String(busy));
-  $('stale-note').hidden = !stale;
-  $('analysis-dot').classList.toggle('online', !!report && !stale && !busy && $('error').hidden);
-  $('analysis-status').textContent = busy ? 'Выполняется проверка…' : !$('error').hidden ? 'Проверка требует внимания' : stale ? 'Нужна повторная проверка' : report ? 'Проверка завершена' : 'Готово к работе';
-  $('result-state').textContent = busy ? 'ПРОВЕРКА…' : stale ? 'УСТАРЕЛО' : report ? 'ГОТОВО' : 'ОЖИДАНИЕ';
-  $('result-state').className = 'result-state' + (busy ? ' loading' : stale ? ' outdated' : report ? ' complete' : '');
-  if (report) $('metric-note').textContent = stale ? 'Предыдущий результат' : 'Последняя проверка';
-  for (const button of document.querySelectorAll('.line-link')) button.disabled = stale || busy;
-}
-function showError(message) {
-  $('error').textContent = message;
-  $('error').hidden = !message;
-  updateState();
-}
-function renderGutter() {
-  // Render only the visible numbers, including for near-limit files.
-  const lineHeight = parseFloat(getComputedStyle(editor).lineHeight);
-  const padding = parseFloat(getComputedStyle(editor).paddingTop);
-  const first = Math.max(0, Math.floor((editor.scrollTop - padding) / lineHeight));
-  const visible = Math.ceil(editor.clientHeight / lineHeight) + 2;
-  const count = editor.value ? lineCount : editor.placeholder.split('\n').length;
-  const fragment = document.createDocumentFragment();
-  for (let index = first; index < Math.min(count, first + visible); index++) {
-    const number = node('span', index + 1 === activeLine ? 'current' : '', index + 1);
-    number.style.top = (padding + index * lineHeight - editor.scrollTop) + 'px';
+function paint(){
+  const text=editor.value;
+  const before=text.slice(0,editor.selectionStart);
+  active=before.split('\n').length;
+  $('cursor-position').textContent=active+' : '+(before.length-before.lastIndexOf('\n'));
+  const lineHeight=parseFloat(getComputedStyle(editor).lineHeight);
+  const first=Math.max(0,Math.floor((editor.scrollTop-14)/lineHeight));
+  const gutter=$('line-numbers');
+  const lines=(text||editor.placeholder).split('\n');
+  $('line-count').textContent=(text?lines.length:0)+' '+t('стр.|lines|Zeilen');
+  gutter.style.width=Math.max(42,String(lines.length).length*8+18)+'px';
+  const fragment=document.createDocumentFragment(), highlighted=document.createDocumentFragment();
+  for(let i=first;i<Math.min(lines.length,first+Math.ceil(editor.clientHeight/lineHeight)+3);i++){
+    const number=make('span',i+1,findingsByLine.has(i+1)?'flagged':active===i+1?'current':'');
+    number.style.top=(14+i*lineHeight-editor.scrollTop)+'px';
     fragment.append(number);
+    if(!text) continue;
+    const line=make('div','',findingsByLine.has(i+1)?'flagged':'');
+    const parts=lines[i].length>4000?[lines[i]]:lines[i].split(/(#.*$|"[^"]*"|'[^']*'|\b(?:true|false|yes|no|on|off|\d+)\b|^[\w.-]+|[\w.-]+(?=\s*[:=]))/gi);
+    parts.forEach((v,n)=>{if(v)line.append(n%2?make('span',v,v.startsWith('#')?'comment':/^["']/.test(v)?'str':'keyword'):document.createTextNode(v));});
+    highlighted.append(line);
   }
-  $('line-numbers').style.width = Math.max(42, String(Math.max(count, 1)).length * 8 + 18) + 'px';
-  $('line-numbers').replaceChildren(fragment);
+  gutter.replaceChildren(fragment);
+  $('highlight').style.transform='translate('+(-editor.scrollLeft)+'px,'+(first*lineHeight-editor.scrollTop)+'px)';
+  $('highlight').replaceChildren(highlighted);
 }
-function updateCursor() {
-  const before = editor.value.slice(0, editor.selectionStart);
-  activeLine = before.split('\n').length;
-  $('cursor-position').textContent = 'Стр. ' + activeLine + ', стлб. ' + (before.length - before.lastIndexOf('\n'));
-  renderGutter();
+function showFile(i){
+  index=i;
+  editor.value=files[i].text;
+  $('filename').textContent=files[i].filename;
+  $('filename').title=files[i].filename;
+  $('tabs').replaceChildren(...(files.length>1?files.map((f,n)=>button(f.filename,()=>showFile(n),'filter'+(i===n?' selected':''))):[]));
+  sync();
 }
-function updateEditor() {
-  lineCount = editor.value ? editor.value.split('\n').length : 0;
-  $('line-count').textContent = lineCount + ' ' + plural(lineCount, ['строка', 'строки', 'строк']);
-  const count = catalog.filter((rule) => rule.domain === $('domain').value).length;
-  $('domain-rules').textContent = catalog.length ? count + ' ' + plural(count, ['правило', 'правила', 'правил']) : 'Правила не загружены';
-  updateCursor();
-  updateState();
+function replace(next){
+  undo=files.some(f=>f.text)?{files,index}:null;
+  files=next;
+  change++;
+  error();
+  showFile(0);
 }
-function onEditorInput() {
-  fileReadVersion++;
-  undoSnapshot = null;
-  $('undo-note').hidden = true;
-  showError('');
-  updateEditor();
+function sample(){replace([{filename:formats[domain()][1],text:formats[domain()][2]}]);editor.focus();}
+function jump(file,n){
+  if(!current())return;
+  showFile(files.findIndex(f=>f.filename===file));
+  const lines=editor.value.split('\n'), start=lines.slice(0,n-1).reduce((a,v)=>a+v.length+1,0);
+  editor.focus();editor.setSelectionRange(start,start+lines[n-1].length);
+  editor.scrollTop=Math.max(0,(n-1)*23-editor.clientHeight/2);editor.scrollLeft=0;paint();
+  editor.scrollIntoView({block:'nearest'});
 }
-function replaceEditor(value, filename, message) {
-  const previous = currentInput();
-  if (previous.text && (previous.text !== value || previous.filename !== filename)) {
-    undoSnapshot = previous;
-    $('undo-message').textContent = message;
-    $('undo-note').hidden = false;
-  } else {
-    undoSnapshot = null;
-    $('undo-note').hidden = true;
+async function openFiles(items){
+  const revision=++change, list=[...items];
+  try{
+    if(!list.length||list.length>20||list.some(f=>f.size>1000000||f.name.length>255)||new Set(list.map(f=>f.name)).size!==list.length)throw Error();
+    const next=await Promise.all(list.map(async f=>{
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+      if(text.includes('\0')||!text.trim())throw Error();
+      return {filename:f.name,text:text.replace(/\r\n?/g,'\n')};
+    }));
+    if(revision===change)replace(next);
+  }catch{if(revision===change)error(t('Нужны 1–20 непустых файлов UTF-8 с разными именами, до 1 МБ каждый.|Choose 1–20 distinct nonempty UTF-8 files, up to 1 MB each.|1–20 nicht leere UTF-8-Dateien mit verschiedenen Namen, jeweils bis 1 MB.'));}
+}
+editor.oninput=()=>{change++;undo=null;files[index].text=editor.value;error();sync();};
+for(const ev of ['scroll','click','keyup','select']) editor.addEventListener(ev,paint);
+new ResizeObserver(paint).observe(editor);
+$('domain').onchange=()=>{
+  change++;undo=null;
+  if(files.length===1&&Object.values(formats).some(f=>f[1]===files[0].filename))files[0].filename=formats[domain()][1];
+  editor.placeholder=formats[domain()][2];showFile(index);
+};
+on('upload',()=>$('file-input').click());
+$('file-input').onchange=e=>{if(e.target.files.length)openFiles(e.target.files);e.target.value='';};
+for(const ev of ['dragover','drop'])document.addEventListener(ev,e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();});
+$('drop-zone').ondragover=e=>{e.preventDefault();$('drop-zone').classList.add('dragging');};
+$('drop-zone').ondragleave=()=>$('drop-zone').classList.remove('dragging');
+$('drop-zone').ondrop=e=>{e.preventDefault();$('drop-zone').classList.remove('dragging');openFiles(e.dataTransfer.files);};
+on('undo',()=>{if(undo){files=undo.files;const old=undo.index;undo=null;change++;showFile(old);}});
+on('clear',()=>replace([{filename:formats[domain()][1],text:''}]));
+on('sample',sample);
+on('expand-editor',()=>$('expand-editor').setAttribute('aria-pressed',String($('work-grid').classList.toggle('editor-wide'))));
+on('reanalyze',()=>$('analysis-form').requestSubmit());
+$('analysis-form').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('analysis-form').requestSubmit();}};
+
+function recommendation(r){
+  const details=make('details');
+  const link=make('a',t('Документация|Documentation|Dokumentation')+' ↗','text-button');
+  link.href=r.reference;link.target='_blank';link.rel='noopener noreferrer';
+  details.append(make('summary',t('Рекомендация по исправлению|Remediation|Empfehlung')),make('p',r['advice_'+lang]||r.remediation),link);
+  return details;
+}
+function render(){
+  const target=$('results'),rows=report?.reports.flatMap(r=>r.findings.map(f=>({...f,file:r.file})))||[];
+  $('filters').replaceChildren(...Object.entries(levels).map(([v,label])=>button(t(label)+' '+(v==='all'?rows.length:rows.filter(f=>f.severity===v).length),()=>{filter=v;render();},'filter'+(filter===v?' selected':''))));
+  target.replaceChildren();
+  if(!report){
+    const box=make('div','','empty-state'),art=make('div','','empty-illustration');
+    art.append(make('span','','illustration-line'),make('span','','illustration-line'),make('span','','illustration-line'),make('span','⌕','illustration-search'));
+    const demo=button(t('Загрузить пример|Load example|Beispiel laden'),sample,'button secondary');demo.id='empty-sample';
+    box.append(art,make('h3',t('Посмотрим, что в конфигурации|Review your configuration|Konfiguration prüfen')),
+      make('p',t('Добавьте файлы и запустите проверку или начните с примера.|Add files to start or try an example.|Dateien hinzufügen oder Beispiel ausprobieren.')),demo);
+    target.append(box);return;
   }
-  fileReadVersion++;
-  editor.value = value;
-  setFilename(filename);
-  editor.scrollTop = 0;
-  editor.scrollLeft = 0;
-  editor.setSelectionRange(0, 0);
-  showError('');
-  updateEditor();
-}
-function loadSample() {
-  replaceEditor(samples[$('domain').value], filenames[$('domain').value], 'В редактор загружен пример.');
-  editor.focus();
-}
-function setFilter(value) {
-  filter = value;
-  for (const button of document.querySelectorAll('[data-filter]')) {
-    button.classList.toggle('selected', button.dataset.filter === value);
-    button.setAttribute('aria-pressed', String(button.dataset.filter === value));
+  $('total').textContent=$('results-count').textContent=rows.length;
+  for(const key of ['high','medium','low'])$(key).textContent=report.summary.by_severity[key];
+  $('enabled').textContent=report.enabled_rules.length;
+  $('metric-note').textContent=t('Файлов|Files|Dateien')+' · '+report.analyzed_files+'/'+report.matched_files;
+  $('domain-note').textContent=formats[report.domain][0];
+  $('result-subtitle').textContent=(report.matched_files===1?(report.reports[0]?.file||report.errors[0]?.file):$('metric-note').textContent)+' · '+lastTime;
+  const query=$('search').value.toLowerCase().trim();
+  const shown=rows.filter(f=>(filter==='all'||f.severity===filter)&&[f.file,f.id,f.target,f.lines.join(' '),f.evidence,...Object.values(catalog.find(r=>r.id===f.id)||{})].join(' ').toLowerCase().includes(query));
+  const order={high:0,medium:1,low:2};
+  shown.sort((a,b)=>($('sort').value==='severity'?order[a.severity]-order[b.severity]:0)||a.file.localeCompare(b.file)||a.lines[0]-b.lines[0]);
+  $('visible-count').textContent=shown.length+' / '+rows.length;
+  for(const err of report.errors)target.append(make('div',err.file+' · '+err.error,'error'));
+  if(!shown.length){
+    const empty=make('div','','empty-state');
+    empty.append(make('h3',rows.length?t('Совпадений нет|No matches|Keine Treffer'):report.failed_files?t('Проверка неполная|Partial review|Unvollständig'):t('Правила не выявили находок|No findings|Keine Befunde')));
+    if(rows.length) empty.append(button(t('Сбросить фильтры|Reset filters|Filter löschen'),()=>{filter='all';$('search').value='';render();}));
+    target.append(empty);
   }
-}
-function empty(title, description, success = false) {
-  const box = node('div', 'empty-state' + (success ? ' success' : ''));
-  const symbol = node('div', 'empty-symbol', success ? '✓' : '⌕');
-  symbol.setAttribute('aria-hidden', 'true');
-  box.append(symbol, node('h3', '', title), node('p', '', description));
-  return box;
-}
-function jumpToLine(lineNumber) {
-  if (stale || busy) return;
-  const parts = editor.value.split('\n');
-  const index = Math.max(0, Math.min(parts.length - 1, lineNumber - 1));
-  const start = parts.slice(0, index).reduce((total, part) => total + part.length + 1, 0);
-  editor.focus();
-  editor.setSelectionRange(start, start + parts[index].length);
-  const lineHeight = parseFloat(getComputedStyle(editor).lineHeight);
-  editor.scrollTop = Math.max(0, index * lineHeight - editor.clientHeight / 2 + lineHeight);
-  editor.scrollLeft = 0;
-  editor.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-  updateCursor();
-}
-function render() {
-  if (!report) return;
-  const results = $('results');
-  const opened = new Set(Array.from(results.querySelectorAll('details[open]'), (details) => details.dataset.finding));
-  results.replaceChildren();
-  const query = $('search').value.trim().toLowerCase();
-  const findings = report.findings.filter((finding) => {
-    const meta = localized[finding.id] || {};
-    return (filter === 'all' || finding.severity === filter) &&
-      [meta.title, meta.description, meta.remediation, finding.id, finding.evidence, finding.remediation, finding.lines.join(' ')].join(' ').toLowerCase().includes(query);
-  });
-  const firstLine = (finding) => finding.lines[0] || 0;
-  const severityRank = {high: 0, medium: 1, low: 2};
-  findings.sort((a, b) => ($('sort').value === 'line' ? 0 : (severityRank[a.severity] ?? 3) - (severityRank[b.severity] ?? 3)) || firstLine(a) - firstLine(b) || a.id.localeCompare(b.id));
-  $('results-summary').hidden = false;
-  $('visible-count').textContent = 'Показано ' + findings.length + ' из ' + report.findings_count;
-  if (!findings.length) {
-    const box = report.findings.length
-      ? empty('По этому запросу ничего нет', 'Измените запрос или сбросьте фильтры, чтобы увидеть все находки.')
-      : empty('Правила не выявили находок', 'Проверка завершена. Изучите охват правил и учитывайте контекст вашей системы.', true);
-    if (report.findings.length) {
-      const reset = node('button', 'button secondary', 'Сбросить фильтры');
-      reset.type = 'button';
-      reset.addEventListener('click', () => {
-        $('search').value = '';
-        setFilter('all');
-        render();
-      });
-      box.append(reset);
+  for(const f of shown){
+    const r=catalog.find(rule=>rule.id===f.id)||f;
+    const card=make('article','','finding risk-'+f.severity),top=make('div','','finding-top');
+    top.append(make('h3',nameOf(r)||f.id),make('span',t(levels[f.severity]),'badge risk-'+f.severity));
+    card.append(top,make('p',f.id,'rule-id'),make('p',[f.file,f.target,f.evidence].filter(Boolean).join(' · '),'evidence'));
+    for(const n of f.lines){
+      const b=button('↗ '+n,()=>jump(f.file,n),'line-link');
+      b.disabled=archived||busy||signature===null;card.append(b);
     }
-    results.append(box);
-    return;
+    if(r.reference)card.append(recommendation(r));else card.append(make('p',f.remediation));
+    target.append(card);
   }
-  for (const finding of findings) {
-    const meta = localized[finding.id] || {};
-    const card = node('article', 'finding risk-' + finding.severity);
-    const top = node('div', 'finding-top');
-    top.append(node('h3', '', meta.title || finding.id), node('span', 'badge risk-' + finding.severity, severityLabels[finding.severity] || finding.severity));
-    card.append(top, node('p', 'rule-id', finding.id), node('p', '', meta.description || catalog.find((rule) => rule.id === finding.id)?.description || ''), node('p', 'evidence', finding.evidence));
-    const line = node('button', 'line-link', '↗ ' + plural(finding.lines.length, ['Строка', 'Строки', 'Строки']) + ' ' + finding.lines.join(', '));
-    line.type = 'button';
-    line.disabled = stale || busy;
-    line.addEventListener('click', () => jumpToLine(finding.lines[0]));
-    card.append(line);
-    const details = node('details');
-    details.dataset.finding = finding.id + ':' + finding.lines.join(',');
-    details.open = opened.has(details.dataset.finding);
-    details.append(node('summary', '', 'Рекомендация по исправлению'), node('p', '', meta.remediation || finding.remediation));
-    card.append(details);
-    results.append(card);
-  }
+  sync();
 }
-function renderCatalog() {
-  const rules = catalog.filter((rule) => catalogFilter === 'all' || rule.domain === catalogFilter);
-  $('catalog-count').textContent = rules.length + ' ' + plural(rules.length, ['правило', 'правила', 'правил']);
+function display(result,stored,stamp,time){
+  report=result;archived=stored;signature=stamp;lastTime=time;
+  filter='all';$('search').value='';render();sync();
+}
+$('analysis-form').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const stamp=state(),started=performance.now();
+  busy=true;error();sync();
+  try{
+    if(files.some(f=>!f.text.trim()||f.text.includes('\0')||count(f.text)>1000000))throw Error('413');
+    const payload={files,domain:domain(),rules:selection(),project:$('project').value,save:storage&&$('save').checked};
+    const result=await api('batch',payload);
+    if(!result.analyzed_files&&report&&!payload.save){error(result.errors[0].error);return;}
+    display(result,false,stamp,new Date().toLocaleTimeString(lang)+' · '+Math.round(performance.now()-started)+' ms');
+    if(result.history_id)await refresh();
+  }catch(e){failure(e);}finally{busy=false;sync();}
+};
+$('search').oninput=render;$('sort').onchange=render;
+function renderRules(){
+  const d=$('catalog-domain').value,q=$('catalog-search').value.toLowerCase();
+  const rules=catalog.filter(r=>(!d||d===r.domain)&&Object.values(r).join(' ').toLowerCase().includes(q));
+  $('catalog-count').textContent=rules.length+' / '+catalog.length;
   $('rules').replaceChildren();
-  for (const rule of rules) {
-    const meta = localized[rule.id] || {};
-    const card = node('details', 'rule');
-    const summary = node('summary');
-    const icon = node('span', 'rule-icon ' + rule.domain, {docker: 'D', nginx: 'N', linux: '>_'}[rule.domain] || '{}');
-    icon.setAttribute('aria-hidden', 'true');
-    const content = node('span', 'rule-content');
-    content.append(node('span', 'rule-title', meta.title || rule.description), node('span', 'rule-id', rule.id));
-    const chevron = node('span', 'rule-chevron', '›');
-    chevron.setAttribute('aria-hidden', 'true');
-    summary.append(icon, content, node('span', 'rule-domain', domains[rule.domain] || rule.domain), node('span', 'badge risk-' + rule.severity, severityLabels[rule.severity] || rule.severity), chevron);
-    const details = node('div', 'rule-details');
-    for (const [label, text] of [['Что проверяется. ', meta.description || rule.description], ['Рекомендация. ', meta.remediation || rule.remediation]]) {
-      const paragraph = node('p');
-      paragraph.append(node('strong', '', label), document.createTextNode(text));
-      details.append(paragraph);
+  for(const r of rules){
+    const row=make('div','','policy'),toggle=make('input'),details=make('details','','rule'),summary=make('summary'),label=make('span','','rule-content');
+    toggle.type='checkbox';toggle.checked=!disabled.has(r.id);toggle.setAttribute('aria-label',r.id);
+    toggle.onchange=()=>{if(toggle.checked)disabled.delete(r.id);else disabled.add(r.id);sync();};
+    label.append(make('span',nameOf(r),'rule-title'),make('span',r.id,'rule-id'));
+    summary.append(label,make('span',formats[r.domain][0],'rule-domain'),make('span',t(levels[r.severity]),'badge risk-'+r.severity),make('span','⌄','rule-chevron'));
+    const info=make('div','','rule-details');
+    const action=recommendation(r);action.open=true;
+    info.append(make('code',r.applies),action);
+    details.append(summary,info);row.append(toggle,details);$('rules').append(row);
+  }
+}
+$('catalog-domain').onchange=renderRules;$('catalog-search').oninput=renderRules;
+on('reset-rules',()=>{disabled.clear();sync();renderRules();});
+function download(text,filename,mime){
+  const url=URL.createObjectURL(new Blob([text],{type:mime}));
+  const link=make('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+on('export',async()=>{
+  if($('export').disabled)return;
+  const type=$('format').value.toLowerCase(),selected=report;
+  try{
+    if(type==='pdf'){
+      const print=$('print');
+      print.replaceChildren(make('h1','Config Auditor · '+formats[report.domain][0]),make('p',$('metric-note').textContent+' · '+report.findings_count+' '+t('находок|findings|Befunde')));
+      for(const row of report.reports){
+        print.append(make('h2',row.file));
+        for(const f of row.findings){
+          const r=catalog.find(item=>item.id===f.id)||f;
+          print.append(make('h3',t(levels[f.severity])+' · '+(nameOf(r)||f.id)),make('p',[f.id,f.target,f.lines.join(', ')].filter(Boolean).join(' · ')),make('p',r['advice_'+lang]||r.remediation));
+        }
+      }
+      for(const f of report.errors)print.append(make('p',f.file+' '+f.error));
+      print.hidden=false;window.print();return;
     }
-    card.append(summary, details);
-    $('rules').append(card);
-  }
+    const content=type==='json'?report:(await api('export',{report,format:type})).content;
+    if(selected===report&&!$('export').disabled)download(type==='html'?content:JSON.stringify(content,null,2),'config-audit-report.'+type,type==='html'?'text/html':'application/json');
+  }catch(e){failure(e);}
+});
+function page(){
+  const name=location.hash.slice(1);
+  return Object.hasOwn(pages,name)?name:'workspace';
 }
-$('analysis-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  if (busy) return;
-  const payload = currentInput();
-  if (!payload.text.trim()) {
-    showError('Добавьте конфигурацию в редактор перед проверкой.');
-    return;
-  }
-  if (new TextEncoder().encode(payload.text).length > MAX_BYTES) {
-    showError('Конфигурация превышает 1 МБ. Выберите файл меньшего размера.');
-    return;
-  }
-  busy = true;
-  showError('');
-  const started = performance.now();
-  try {
-    const response = await fetch('/api/analyze', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload), signal: AbortSignal.timeout(20000)});
-    let data;
-    try { data = await response.json(); } catch { throw new Error('Сервер вернул некорректный ответ. Повторите проверку.'); }
-    setConnection(true);
-    if (!response.ok) throw new Error(data.error || 'Не удалось выполнить проверку.');
-    report = data;
-    snapshot = payload;
-    $('total').textContent = report.findings_count;
-    const high = report.findings.filter((f) => f.severity === 'high').length;
-    const medium = report.findings.filter((f) => f.severity === 'medium').length;
-    $('high').textContent = high;
-    $('medium').textContent = medium;
-    $('enabled').textContent = report.enabled_rules.length;
-    $('domain-note').textContent = domains[report.domain];
-    $('results-count').textContent = report.findings_count;
-    $('filter-all').textContent = report.findings_count;
-    $('filter-high').textContent = high;
-    $('filter-medium').textContent = medium;
-    $('result-subtitle').textContent = report.file + ' · ' + new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'}) + ' · ' + Math.max(1, Math.round(performance.now() - started)) + ' мс';
-    $('result-subtitle').title = report.file;
-    $('search').value = '';
-    setFilter('all');
-    updateState();
-    render();
-    $('results').scrollTop = 0;
-  } catch (error) {
-    if (error instanceof TypeError) setConnection(false);
-    showError(error.name === 'TimeoutError' ? 'Проверка заняла слишком много времени. Попробуйте ещё раз.' : error instanceof TypeError ? 'Нет связи с сервером. Проверьте, запущена ли панель.' : error.message);
-  } finally {
-    busy = false;
-    updateState();
-  }
-});
-editor.addEventListener('input', onEditorInput);
-for (const event of ['click', 'keyup', 'select']) editor.addEventListener(event, updateCursor);
-editor.addEventListener('scroll', renderGutter);
-new ResizeObserver(renderGutter).observe(editor);
-$('analysis-form').addEventListener('keydown', (event) => {
-  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-    event.preventDefault();
-    $('analysis-form').requestSubmit();
-  }
-});
-$('domain').addEventListener('change', () => {
-  fileReadVersion++;
-  setFilename(filenames[$('domain').value]);
-  undoSnapshot = null;
-  $('undo-note').hidden = true;
-  showError('');
-  updateEditor();
-});
-$('sample').addEventListener('click', loadSample);
-$('empty-sample').addEventListener('click', loadSample);
-$('reanalyze').addEventListener('click', () => $('analysis-form').requestSubmit());
-$('clear').addEventListener('click', () => {
-  replaceEditor('', filenames[$('domain').value], 'Редактор очищен.');
-  editor.focus();
-});
-$('undo').addEventListener('click', () => {
-  if (!undoSnapshot) return;
-  const previous = undoSnapshot;
-  undoSnapshot = null;
-  fileReadVersion++;
-  $('undo-note').hidden = true;
-  editor.value = previous.text;
-  $('domain').value = previous.domain;
-  setFilename(previous.filename);
-  showError('');
-  updateEditor();
-  editor.focus();
-});
-$('expand-editor').addEventListener('click', () => {
-  const expanded = $('work-grid').classList.toggle('editor-wide');
-  $('expand-editor').setAttribute('aria-pressed', String(expanded));
-  const label = expanded ? 'Свернуть редактор' : 'Расширить редактор';
-  $('expand-editor').setAttribute('aria-label', label);
-  $('expand-editor').title = label;
-});
-async function readFile(file) {
-  const version = ++fileReadVersion;
-  try {
-    if (file.size > MAX_BYTES) throw new Error('Размер файла превышает 1 МБ.');
-    if (file.name.length > 255) throw new Error('Имя файла слишком длинное.');
-    const text = new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer());
-    if (version !== fileReadVersion) return;
-    if (text.includes('\0')) throw new Error('Выберите текстовый файл конфигурации в UTF-8.');
-    if (!text.trim()) throw new Error('Файл пуст. Выберите файл с конфигурацией.');
-    replaceEditor(text, file.name, 'Открыт новый файл.');
-    editor.focus();
-  } catch (error) {
-    if (version === fileReadVersion) showError(error instanceof TypeError ? 'Файл должен быть в кодировке UTF-8.' : error.message);
-  }
+function navigate(){
+  const key=page();
+  for(const section of all('.view'))section.hidden=section.id!==key;
+  for(const item of all('.nav-item')){item.classList.toggle('active',item.hash==='#'+key);if(item.classList.contains('active'))item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}
+  $('current').textContent=$('page-title').textContent=t(pages[key][1]);
+  $('subtitle').textContent=t(pages[key][2]);$('export-box').hidden=key!=='workspace';
+  if(key==='catalog')renderRules();
+  if(['overview','projects','history','compare'].includes(key))renderHistory();
+  if(key==='workspace')paint();
+  window.scrollTo(0,0);
 }
-$('upload').addEventListener('click', () => $('file-input').click());
-$('file-input').addEventListener('change', () => {
-  const file = $('file-input').files[0];
-  $('file-input').value = '';
-  if (file) readFile(file);
-});
-for (const event of ['dragenter', 'dragover']) {
-  $('drop-zone').addEventListener(event, (e) => {
-    if (!Array.from(e.dataTransfer.types).includes('Files')) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'copy';
-    $('drop-zone').classList.add('dragging');
-  });
-}
-$('drop-zone').addEventListener('dragleave', (event) => {
-  if (!$('drop-zone').contains(event.relatedTarget)) $('drop-zone').classList.remove('dragging');
-});
-$('drop-zone').addEventListener('drop', (event) => {
-  event.preventDefault();
-  $('drop-zone').classList.remove('dragging');
-  if (event.dataTransfer.files.length !== 1) {
-    showError('Перетащите один файл конфигурации.');
-    return;
+function translate(){
+  lang=$('language').value;document.documentElement.lang=lang;
+  for(const el of all('[data-i]'))el.textContent=t(el.dataset.i);
+  const nav=document.querySelector('nav');nav.replaceChildren();
+  for(const [key,[icon,label]] of Object.entries(pages)){
+    const a=make('a','','nav-item');a.href='#'+key;
+    a.append(make('span',icon,'nav-icon'),make('span',t(label)));
+    if(key==='catalog')a.append(make('span',catalog.length,'nav-count'));
+    nav.append(a);
   }
-  readFile(event.dataTransfer.files[0]);
-});
-for (const event of ['dragover', 'drop']) document.addEventListener(event, (e) => {
-  if (Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault();
-  if (event === 'drop') $('drop-zone').classList.remove('dragging');
-});
-$('search').addEventListener('input', render);
-$('sort').addEventListener('change', render);
-for (const button of document.querySelectorAll('[data-filter]')) {
-  button.addEventListener('click', () => { setFilter(button.dataset.filter); render(); });
+  $('search').placeholder=$('catalog-search').placeholder=t('Поиск…|Search…|Suchen…');
+  $('new-project').placeholder=t('Название проекта|Project name|Projektname');
+  $('storage-hint').textContent=storage?t('Для записи отметьте «Сохранить отчёт» в редакторе.|Check Save report in the editor to persist results.|Bericht im Editor zum Speichern markieren.'):t('История выключена. Запустите панель с параметром ниже.|History disabled. Start the dashboard as shown below.|Verlauf aus. Starten Sie das Dashboard wie unten gezeigt.');
+  $('connection').textContent=catalog.length?t('Сервер доступен|Connected|Verbunden'):t('Нет связи|Offline|Offline');
+  $('connection-dot').classList.toggle('online',!!catalog.length);
+  $('project-filter').options[0].text=t('Все проекты|All projects|Alle Projekte');
+  $('catalog-domain').options[0].text=t('Все форматы|All formats|Alle Formate');
+  document.dispatchEvent(new Event('translate'));
+  render();sync();navigate();
 }
-for (const button of document.querySelectorAll('[data-domain]')) {
-  button.addEventListener('click', () => {
-    catalogFilter = button.dataset.domain;
-    for (const item of document.querySelectorAll('[data-domain]')) {
-      item.classList.toggle('selected', item === button);
-      item.setAttribute('aria-pressed', String(item === button));
+$('language').onchange=translate;
+on('theme',()=>{const dark=document.documentElement.classList.toggle('dark');$('theme').textContent=dark?'☀':'☾';$('theme').setAttribute('aria-pressed',String(dark));});
+window.addEventListener('hashchange',()=>{error();navigate();});
+
+function useProject(name){
+  if(!name.trim())return;
+  $('project').value=name.trim();
+  $('save').checked=storage;
+  location.hash='workspace';
+}
+function renderHistory(){
+  const target=$('history-content'),projects=$('projects-content'),overview=$('overview-content');
+  const filter=$('project-filter').value;
+  target.replaceChildren();projects.replaceChildren();overview.replaceChildren();
+  const names=[...new Set(records.map(r=>r.project))];
+  for(const name of names){
+    const rows=records.filter(r=>r.project===name);
+    const box=make('div','','panel box');
+    box.append(make('h2',name),make('p',t('Проверок|Runs|Prüfungen')+' · '+rows.length+'   /   '+new Date(rows[0].created).toLocaleString(lang)),
+      button(t('Новая проверка|New review|Neue Prüfung'),()=>useProject(name),'button secondary'),
+      button(t('История|History|Verlauf')+' →',()=>{$('project-filter').value=name;location.hash='history';}));
+    projects.append(box);
+  }
+  for(const row of records.filter(r=>!filter||r.project===filter)){
+    const card=make('div','','panel box');
+    card.append(make('h2','#'+row.id+' · '+row.project+' / '+formats[row.domain][0]),
+      make('p',[new Date(row.created).toLocaleString(lang),t('Файлов|Files|Dateien')+' '+row.files,t('Находок|Findings|Befunde')+' '+row.total,t('Ошибок|Errors|Fehler')+' '+row.failed].join(' · ')),
+      button(t('Открыть отчёт|Open report|Bericht öffnen'),async()=>{
+        try{const item=await api('load',{id:row.id});display(item.report,true,null,new Date(row.created).toLocaleString(lang));location.hash='workspace';}catch(e){failure(e);}
+      },'button secondary'),
+      button(t('Удалить|Delete|Löschen'),async()=>{
+        if(!confirm(t('Удалить сохранённый отчёт?|Delete saved report?|Bericht löschen?')))return;
+        try{await api('delete',{id:row.id,confirm:true});await refresh();}catch(e){failure(e);}
+      }));
+    target.append(card);
+  }
+  if(report){
+    const box=make('div','','panel box');box.append(make('h2',t('Последний открытый отчёт|Current report|Aktueller Bericht')));
+    for(const level of ['high','medium','low']){
+      const n=report.summary.by_severity[level],bar=make('progress');bar.max=report.findings_count||1;bar.value=n;
+      box.append(make('p',t(levels[level])+' · '+n),bar);
     }
-    if (catalog.length) renderCatalog();
-  });
-}
-function updateNavigation() {
-  const inCatalog = location.hash === '#catalog';
-  for (const link of document.querySelectorAll('.nav-item')) {
-    const active = link.getAttribute('href') === (inCatalog ? '#catalog' : '#workspace');
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
+    overview.append(box);
   }
-  $('breadcrumb-current').textContent = inCatalog ? 'Каталог правил' : 'Анализ';
-}
-window.addEventListener('hashchange', updateNavigation);
-$('export').addEventListener('click', () => {
-  if (!report || stale || busy) return;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'}));
-  const link = node('a');
-  link.href = url;
-  link.download = 'config-audit-report.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-async function initialize() {
-  if (initialization) return initialization;
-  initialization = (async () => {
-    try {
-      const responses = await Promise.all([fetch('/api/health', {signal: AbortSignal.timeout(10000)}), fetch('/api/rules', {signal: AbortSignal.timeout(10000)})]);
-      if (responses.some((response) => !response.ok)) throw new Error('Unavailable');
-      const [health, data] = await Promise.all(responses.map((response) => response.json()));
-      if (health.status !== 'ok') throw new Error('Unavailable');
-      catalog = data.rules;
-      setConnection(true);
-      $('rule-count').textContent = data.rules_count;
-      $('rules-version').textContent = 'RULESET ' + data.ruleset_version;
-      renderCatalog();
-      updateEditor();
-      showError('');
-    } catch {
-      setConnection(false);
-      const message = node('p', 'catalog-message muted', 'Не удалось загрузить правила.');
-      const retry = node('button', 'text-button', 'Повторить');
-      retry.type = 'button';
-      retry.addEventListener('click', initialize);
-      message.append(retry);
-      $('rules').replaceChildren(message);
-      showError('Нет связи с сервером. Проверьте, запущена ли панель, и повторите загрузку правил.');
+  if(records.length){
+    const box=make('div','','panel box');
+    box.append(make('h2',names.length+' '+t('проектов|projects|Projekte')+' · '+records.length+' '+t('проверок|runs|Prüfungen')),
+      make('p',t('Число находок за последние 20 проверок|Findings in the last 20 runs|Befunde der letzten 20 Prüfungen')));
+    const chart=make('div','','trend');
+    const recent=records.slice(0,20).reverse(),max=Math.max(1,...recent.map(r=>r.total));
+    for(const row of recent){
+      const bar=make('div',row.total);
+      bar.title='#'+row.id+' · '+row.project+' · '+new Date(row.created).toLocaleString(lang);
+      bar.style.height=(22+100*row.total/max)+'px';chart.append(bar);
     }
-  })();
-  try { await initialization; } finally { initialization = null; }
+    box.append(chart);overview.append(box);
+  }else{
+    for(const section of [overview,target,projects]){
+      const box=make('div','','panel box');
+      box.append(make('p',storage?t('Сохранённых отчётов пока нет.|No saved reports yet.|Noch keine gespeicherten Berichte.'):$('storage-hint').textContent));
+      if(!storage)box.append(make('code','da-config-dashboard --history audits.sqlite3'));
+      section.append(box);
+    }
+  }
+  $('compare-run').disabled=records.length<2;
 }
-updateEditor();
-updateNavigation();
+async function refresh(){
+  records=storage?(await api('history',{})).items:[];
+  const projects=[...new Set(records.map(r=>r.project))];
+  $('project-list').replaceChildren(...projects.map(name=>new Option(name,name)));
+  $('project-filter').replaceChildren(new Option(t('Все проекты|All projects|Alle Projekte'),''),...projects.map(name=>new Option(name,name)));
+  for(const id of ['before','after'])$(id).replaceChildren(...records.map(r=>new Option('#'+r.id+' · '+r.project+' / '+formats[r.domain][0]+' · '+new Date(r.created).toLocaleString(lang),r.id)));
+  if(records.length>1)$('before').selectedIndex=1;
+  $('comparison').replaceChildren();renderHistory();
+}
+on('compare-run',async()=>{
+  const output=$('comparison');output.replaceChildren();
+  try{
+    const result=await api('compare',{id:+$('after').value,before:+$('before').value});
+    const states={new:'Новые|New|Neu',unchanged:'Остались|Unchanged|Unverändert',resolved:'Устранены|Resolved|Behoben',unknown:'Не проверены|Unknown|Unbekannt'};
+    for(const [state,title] of Object.entries(states)){
+      const rows=result.baseline[state+'_findings']||result.reports.flatMap(r=>r.findings.filter(f=>f.baseline_state===state).map(f=>({...f,file:r.file})));
+      output.append(make('h3',t(title)+' · '+rows.length));
+      for(const row of rows)output.append(make('p',[row.file,row.target,row.id||row.finding_id].filter(Boolean).join(' / ')));
+    }
+  }catch{output.textContent=t('Несовместимые отчёты или неполная исходная проверка.|Incompatible reports or incomplete baseline.|Inkompatible Berichte oder unvollständige Basis.');}
+});
+function showDiff(output,body){
+  output.replaceChildren();
+  if(!body)output.textContent=t('Нет изменений|No changes|Keine Änderungen');
+  else for(const line of body.split('\n'))output.append(make('div',line,line.startsWith('+')?'plus':line.startsWith('-')?'minus':''));
+}
+on('show-diff',async()=>{try{showDiff($('diff'),(await api('diff',{before:$('left').value,after:$('right').value})).diff);}catch(e){failure(e);}});
+on('copy-current',()=>{$('left').value=editor.value;$('diff').replaceChildren();});
+for(const k of ['left','right'])$(k).oninput=()=>$('diff').replaceChildren();
+on('create-project',()=>useProject($('new-project').value));
+on('refresh',()=>refresh().catch(failure));$('project-filter').onchange=renderHistory;
+async function initialize(){
+  try{
+    const [health,data]=await Promise.all([api('health'),api('rules')]);catalog=data.rules;
+    storage=health.history;$('save-line').hidden=!storage;
+    document.dispatchEvent(new CustomEvent('health',{detail:health}));
+    await refresh();error();
+  }catch(e){failure(e);$('error').append(button('↻',initialize));}
+  translate();
+}
+$('catalog-domain').add(new Option('',''));
+$('project-filter').add(new Option('',''));
+for(const [d,settings] of Object.entries(formats)){
+  $('domain').add(new Option(settings[0],d));$('catalog-domain').add(new Option(settings[0],d));
+}
+editor.placeholder=formats[domain()][2];
 initialize();

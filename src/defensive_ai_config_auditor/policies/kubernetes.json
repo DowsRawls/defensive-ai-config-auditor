@@ -10,7 +10,9 @@
       "description": "Pod uses host network",
       "ru": "Pod использует сеть хоста",
       "de": "Pod nutzt Host-Netzwerk",
-      "remediation": "Isolate pod networking where possible."
+      "remediation": "Isolate pod networking where possible.",
+      "advice_ru": "Изолируйте сеть Pod при возможности.",
+      "advice_de": "Pod-Netzwerk nach Möglichkeit isolieren."
     },
     {
       "id": "pod-host-pid",
@@ -20,7 +22,9 @@
       "description": "Pod shares host processes",
       "ru": "Pod видит процессы хоста",
       "de": "Pod teilt Host-Prozesse",
-      "remediation": "Avoid sharing the host process namespace."
+      "remediation": "Avoid sharing the host process namespace.",
+      "advice_ru": "Откажитесь от общего PID при отсутствии требований.",
+      "advice_de": "Host-PID nur bei Bedarf verwenden."
     },
     {
       "id": "pod-host-ipc",
@@ -30,7 +34,9 @@
       "description": "Pod shares host IPC",
       "ru": "Pod использует IPC хоста",
       "de": "Pod nutzt Host-IPC",
-      "remediation": "Keep pod IPC separate."
+      "remediation": "Keep pod IPC separate.",
+      "advice_ru": "Изолируйте IPC для Pod.",
+      "advice_de": "IPC des Pods isolieren."
     }
   ]
 }

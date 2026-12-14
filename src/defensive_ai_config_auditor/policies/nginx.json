@@ -11,7 +11,9 @@
       "ru": "Устаревший TLS или SSL",
       "de": "Veraltetes TLS oder SSL",
       "remediation": "Limit protocols to approved versions after client testing.",
-      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+      "advice_ru": "Оставьте согласованные версии TLS после проверки клиентов.",
+      "advice_de": "Nach Client-Tests nur freigegebene TLS-Versionen zulassen."
     },
     {
       "id": "directory-listing-enabled",
@@ -22,7 +24,9 @@
       "ru": "Включён просмотр каталогов",
       "de": "Verzeichnisliste aktiviert",
       "remediation": "Disable autoindex unless intentionally publishing a listing.",
-      "reference": "https://nginx.org/en/docs/http/ngx_http_autoindex_module.html"
+      "reference": "https://nginx.org/en/docs/http/ngx_http_autoindex_module.html",
+      "advice_ru": "Отключите autoindex, если публикация списка файлов не согласована.",
+      "advice_de": "Verzeichnisliste nur nach ausdrücklicher Freigabe aktivieren."
     },
     {
       "id": "request-body-limit-not-explicit",
@@ -32,7 +36,9 @@
       "description": "No explicit upload limit in this excerpt",
       "ru": "Нет явного лимита загрузки в этом фрагменте",
       "de": "Kein explizites Upload-Limit im Ausschnitt",
-      "remediation": "Check inherited limits and set a size appropriate to uploads."
+      "remediation": "Check inherited limits and set a size appropriate to uploads.",
+      "advice_ru": "Проверьте наследование client_max_body_size и требования к загрузкам.",
+      "advice_de": "Vererbung und Upload-Anforderungen für client_max_body_size prüfen."
     },
     {
       "id": "nginx-unlimited-body",
@@ -42,7 +48,9 @@
       "description": "Body size check disabled",
       "ru": "Отключено ограничение тела запроса",
       "de": "Größenprüfung deaktiviert",
-      "remediation": "Set a tested body size limit."
+      "remediation": "Set a tested body size limit.",
+      "advice_ru": "Задайте проверенный предел размера тела запроса.",
+      "advice_de": "Getestete Obergrenze für Anfragen setzen."
     },
     {
       "id": "nginx-server-version",
@@ -52,7 +60,9 @@
       "description": "Version disclosure enabled",
       "ru": "Включён показ версии",
       "de": "Versionsanzeige aktiviert",
-      "remediation": "Consider disabling version disclosure."
+      "remediation": "Consider disabling version disclosure.",
+      "advice_ru": "Рассмотрите отключение показа версии.",
+      "advice_de": "Versionsanzeige bei Bedarf abschalten."
     },
     {
       "id": "nginx-proxy-cert-check",
@@ -63,7 +73,9 @@
       "ru": "Отключена проверка сертификата upstream",
       "de": "Zertifikatsprüfung zum Backend aus",
       "remediation": "Configure trusted CAs and verify the backend certificate.",
-      "reference": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+      "reference": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+      "advice_ru": "Настройте доверенные центры сертификации и включите проверку upstream.",
+      "advice_de": "Vertrauenswürdige Zertifizierungsstellen und Backend-Prüfung einrichten."
     },
     {
       "id": "nginx-proxy-legacy-tls",
@@ -74,7 +86,9 @@
       "ru": "Устаревший протокол upstream",
       "de": "Veraltetes Backend-Protokoll",
       "remediation": "Review backend support and remove legacy protocols.",
-      "reference": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+      "reference": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+      "advice_ru": "Проверьте совместимость upstream и исключите устаревшие протоколы.",
+      "advice_de": "Kompatibilität prüfen und alte Backend-Protokolle entfernen."
     },
     {
       "id": "nginx-early-data",
@@ -85,7 +99,9 @@
       "ru": "Разрешены ранние данные TLS",
       "de": "TLS-Frühdaten akzeptiert",
       "remediation": "Review replay handling before accepting early data.",
-      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+      "advice_ru": "Проверьте обработку повторных запросов перед приёмом ранних данных.",
+      "advice_de": "Umgang mit Wiederholungen vor Annahme früher Daten prüfen."
     },
     {
       "id": "nginx-optional-no-ca",
@@ -96,7 +112,9 @@
       "ru": "Проверка центра сертификации вынесена за пределы Nginx",
       "de": "Client-CA-Prüfung delegiert",
       "remediation": "Confirm a separate verifier or require CA validation.",
-      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+      "advice_ru": "Подтвердите проверку внешним компонентом или включите проверку центра сертификации.",
+      "advice_de": "Externe Prüfung bestätigen oder CA-Prüfung aktivieren."
     },
     {
       "id": "nginx-session-tickets",
@@ -107,7 +125,9 @@
       "ru": "Билетам сессии нужна ротация ключей",
       "de": "Sitzungstickets benötigen Schlüsselwechsel",
       "remediation": "Check key rotation or disable session tickets.",
-      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+      "advice_ru": "Проверьте ротацию ключей или отключите билеты сессий.",
+      "advice_de": "Schlüsselrotation prüfen oder Sitzungstickets deaktivieren."
     },
     {
       "id": "nginx-stapling-verify",
@@ -118,7 +138,9 @@
       "ru": "Отключена проверка ответа OCSP",
       "de": "OCSP-Prüfung deaktiviert",
       "remediation": "When stapling is used, configure trust and verify responses.",
-      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+      "reference": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+      "advice_ru": "Для OCSP stapling настройте доверие и проверку ответов.",
+      "advice_de": "Bei OCSP-Stapling Vertrauen und Antwortprüfung einrichten."
     },
     {
       "id": "nginx-any-access-check",
@@ -128,7 +150,9 @@
       "description": "Any one access check suffices",
       "ru": "Достаточно одной проверки доступа",
       "de": "Eine Zugangsprüfung genügt",
-      "remediation": "Confirm the intended access policy for combined checks."
+      "remediation": "Confirm the intended access policy for combined checks.",
+      "advice_ru": "Проверьте, достаточно ли одной из настроенных проверок доступа.",
+      "advice_de": "Prüfen, ob eine einzelne Zugriffskontrolle genügt."
     },
     {
       "id": "nginx-no-symlink-policy",
@@ -138,7 +162,9 @@
       "description": "Symlink filtering explicitly off",
       "ru": "Проверка символических ссылок отключена",
       "de": "Symlink-Filter aus",
-      "remediation": "Review symlink policy on shared content directories."
+      "remediation": "Review symlink policy on shared content directories.",
+      "advice_ru": "Проверьте политику символических ссылок для общих каталогов.",
+      "advice_de": "Symlink-Regeln für gemeinsame Verzeichnisse prüfen."
     },
     {
       "id": "nginx-proxy-method-retries",
@@ -149,7 +175,9 @@
       "ru": "Повторы неидемпотентных запросов",
       "de": "Wiederholung nicht idempotenter Anfragen",
       "remediation": "Confirm duplicate operations are handled before retrying.",
-      "reference": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+      "reference": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+      "advice_ru": "Проверьте обработку повторных операций в приложении.",
+      "advice_de": "Umgang mit doppelten Vorgängen in der Anwendung prüfen."
     },
     {
       "id": "nginx-missing-file-logging",
@@ -159,7 +187,9 @@
       "description": "Missing files excluded from error log",
       "ru": "Пропуски файлов исключены из журнала",
       "de": "Fehlende Dateien nicht protokolliert",
-      "remediation": "Confirm observability requirements before disabling logging."
+      "remediation": "Confirm observability requirements before disabling logging.",
+      "advice_ru": "Согласуйте требования к журналу пропусков файлов.",
+      "advice_de": "Anforderungen zur Protokollierung fehlender Dateien klären."
     }
   ]
 }

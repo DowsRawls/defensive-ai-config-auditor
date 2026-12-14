@@ -7,7 +7,7 @@ from pathlib import Path
 from .analyzer import DOMAINS, AnalysisError, analyze_file, scan_directory
 from .baseline import BaselineError, apply_baseline, load_baseline
 from .evaluator import evaluate, load_cases, validate_cases, validate_predictions
-from .reporting import meets_failure_threshold, summarize_report, to_sarif, to_text
+from .reporting import meets_failure_threshold, summarize_report, to_sarif, to_text, to_html
 from .rules import rules_report
 from .suppressions import SuppressionError, apply_suppressions, load_suppressions
 
@@ -18,7 +18,7 @@ def _add_output_options(parser: argparse.ArgumentParser) -> None:
         action="append",
         help="enable only this rule ID; repeat to enable multiple rules",
     )
-    parser.add_argument("--format", choices=("json", "sarif", "text"), default="json")
+    parser.add_argument("--format", choices=("json", "sarif", "text", "html"), default="json")
     parser.add_argument(
         "--fail-on",
         choices=("none", "low", "medium", "high"),
@@ -49,6 +49,9 @@ def _apply_requested_baseline(report: dict, path: Path | None) -> None:
 
 def _print_report(report: dict, output_format: str) -> None:
     report["summary"] = summarize_report(report)
+    if output_format == "html":
+        print(to_html(report))
+        return
     if output_format == "text":
         print(to_text(report))
         return
